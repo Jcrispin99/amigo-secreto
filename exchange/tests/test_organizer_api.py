@@ -27,7 +27,7 @@ class StateTests(OrganizerCase):
         luis = self.joined(Client(), code="EMP-002", first_name="Luis")
         state = self.state().json()
         self.assertEqual(state["event"], {"name": self.event.name, "business": "Panadería Sol", "date": None, "budget": "50.00",
-                                          "currency": "PEN", "registration": "open"})
+                                          "currency": "PEN", "registration": "open", "theme": "christmas"})
         self.assertEqual(state["invite"], self.event.invite_code)
         self.assertEqual([(p["id"], p["name"], p["code"], p["approved"]) for p in state["roster"]],
                          [(self.ana.pk, "Ana Soto", "EMP-001", False), (luis.pk, "Luis Soto", "EMP-002", False)])

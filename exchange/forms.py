@@ -2,7 +2,7 @@ from unicodedata import normalize
 from django import forms
 from django.core.exceptions import ValidationError
 from business.forms import NameField, validated
-from business.models import CURRENCIES, Event
+from business.models import CURRENCIES, THEMES, Event
 from .models import DrawRule
 from .pins import DIGITS
 
@@ -92,6 +92,10 @@ class SettingsForm(forms.Form):
     exchange_date = forms.DateField(label="Fecha", required=False)
     budget = forms.DecimalField(label="Presupuesto", max_digits=8, decimal_places=2, min_value=0)
     currency = forms.ChoiceField(label="Moneda", choices=CURRENCIES)
+
+
+class ThemeForm(forms.Form):
+    theme = forms.ChoiceField(label="Diseño", choices=THEMES)
 
 
 class ImageForm(forms.Form):

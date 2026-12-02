@@ -101,6 +101,12 @@ def settings(request, data, event):
 
 
 @organizer_endpoint()
+def theme(request, data, event):
+    services.change_event(event, **validated(forms.ThemeForm, data))
+    return ok()
+
+
+@organizer_endpoint()
 def registration(request, data, event):
     is_open = validated(forms.RegistrationForm, data)["open"]
     services.change_event(event, registration="open" if is_open else "closed")

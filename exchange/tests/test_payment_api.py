@@ -42,7 +42,7 @@ class PaymentTests(DrawCase):
         reference = self.reference()
         order = self.assert_ok(self.get("organizer/order", self.organizer, reference=reference))
         self.assertEqual(order, {"business": "Panadería Sol", "event": self.event.name, "people": 30, "amount": "49.00",
-                                 "currency": "PEN", "status": "pending", "test": True})
+                                 "currency": "PEN", "status": "pending", "test": True, "theme": "christmas"})
 
     def test_a_rejected_payment_keeps_the_draw_closed(self):
         self.assertEqual(self.assert_ok(self.settle(self.reference(), False)), {"status": "rejected"})

@@ -57,6 +57,9 @@ CURRENCIES = [
 ]
 
 
+THEMES = [("christmas", "Navidad"), ("snow", "Nieve"), ("party", "Fiesta"), ("love", "Amor y amistad"), ("night", "Noche")]
+
+
 def new_invite_code():
     return token_urlsafe(16)
 
@@ -69,6 +72,7 @@ class Event(models.Model):
     exchange_date = models.DateField(null=True, blank=True)
     budget = models.DecimalField(max_digits=8, decimal_places=2, default=50)
     currency = models.CharField(max_length=3, default="PEN", choices=CURRENCIES)
+    theme = models.CharField(max_length=12, default="christmas", choices=THEMES)
     registration = models.CharField(max_length=12, default="open", choices=[("open", "Abierta"), ("closed", "Cerrada")])
     awards = models.CharField(max_length=12, default="nominations", choices=[("nominations", "Nominaciones"), ("published", "Resultados")])
     created_at = models.DateTimeField(auto_now_add=True)

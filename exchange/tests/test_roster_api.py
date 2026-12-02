@@ -55,7 +55,7 @@ class RosterTests(EventCase):
         self.assertFalse(self.roster()[0]["approved"])
 
     def test_only_the_organizer_decides(self):
-        for path in ("approve", "reject", "registration", "settings"):
+        for path in ("approve", "reject", "registration", "settings", "theme"):
             for browser in (self.client, Client()):
                 with self.subTest(path):
                     self.assert_refused(self.post(f"organizer/{path}", {"id": self.ana.pk, "approved": True}, browser), "Ingresa", 401)
@@ -70,7 +70,7 @@ class SettingsTests(EventCase):
     def test_the_organizer_changes_the_event(self):
         self.assert_ok(self.organize("settings", self.SETTINGS))
         self.assertEqual(self.event_data(), {"name": "Navidad del taller", "business": "Panadería Sol", "date": "2026-12-23",
-                                             "budget": "30.50", "currency": "USD", "registration": "open"})
+                                             "budget": "30.50", "currency": "USD", "registration": "open", "theme": "christmas"})
 
     def test_the_date_may_wait(self):
         self.assert_ok(self.organize("settings", self.SETTINGS | {"exchange_date": ""}))
@@ -88,6 +88,17 @@ class SettingsTests(EventCase):
         currencies = self.get("organizer/state", self.organizer).json()["currencies"]
         self.assertIn(["PEN", "Soles (Perú)"], currencies)
         self.assertIn(["USD", "Dólares (EE. UU.)"], currencies)
+
+    def test_the_organizer_chooses_a_design_that_everyone_sees(self):
+        person, browser = self.ready("ana")
+        self.assert_ok(self.organize("theme", {"theme": "night"}))
+        self.assertEqual(self.event_data()["theme"], "night")
+        self.assertEqual(self.me(browser).json()["event"]["theme"], "night")
+        self.assertEqual(self.get(f"invitation?invite={self.event.invite_code}").json()["theme"], "night")
+
+    def test_only_known_designs(self):
+        self.assert_refused(self.organize("theme", {"theme": "otro"}), "Diseño: ")
+        self.assertEqual(self.event_data()["theme"], "christmas")
 
     def test_registration_is_closed_and_opened(self):
         self.assert_ok(self.organize("registration", {"open": False}))
