@@ -20,4 +20,7 @@ urlpatterns = [
     path("organizer/draw-publish", views.draw_publish),
     path("organizer/add-rule", views.add_rule),
     path("organizer/remove-rule", views.remove_rule),
+    path("organizer/checkout", views.checkout),
+    path("organizer/order", views.order),
+    path("organizer/test-payment", views.test_payment),
 ]

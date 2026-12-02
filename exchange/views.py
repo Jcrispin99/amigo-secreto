@@ -1,7 +1,9 @@
 from django.http import FileResponse
 from business.forms import validated
 from business.http import endpoint, ok, refused
-from . import draw, forms, gifts, services
+from business.models import Order
+from business.payments import settle
+from . import billing, draw, forms, gifts, services
 from .access import enter, leave, organizer_endpoint, participant_endpoint
 from .presentation import invitation_data, organizer_state, participant_state
 
@@ -95,12 +97,14 @@ def registration(request, data, event):
 
 @organizer_endpoint()
 def draw_preview(request, data, event):
+    billing.require_paid(event)
     draw.preview(event)
     return ok()
 
 
 @organizer_endpoint()
 def draw_publish(request, data, event):
+    billing.require_paid(event)
     draw.publish(event)
     return ok()
 
@@ -115,3 +119,19 @@ def add_rule(request, data, event):
 def remove_rule(request, data, event):
     draw.remove_rule(**validated(forms.RecordForm, data))
     return ok()
+
+
+@organizer_endpoint()
+def checkout(request, data, event):
+    return ok({"url": f"/pago/{billing.start_payment(event).reference}"})
+
+
+@organizer_endpoint("GET")
+def order(request, data, event):
+    reference = validated(forms.OrderForm, data)["reference"]
+    return ok(billing.order_data(Order.objects.get(event=event, reference=reference)))
+
+
+@organizer_endpoint()
+def test_payment(request, data, event):
+    return ok({"status": settle(event, **validated(forms.PaymentForm, data)).status})

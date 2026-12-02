@@ -62,6 +62,14 @@ class RecordForm(forms.Form):
     id = forms.IntegerField(label="Registro", min_value=1)
 
 
+class OrderForm(forms.Form):
+    reference = forms.CharField(label="Pago", max_length=40)
+
+
+class PaymentForm(OrderForm):
+    approved = forms.BooleanField(required=False)
+
+
 class ApprovalForm(ParticipantForm):
     approved = forms.BooleanField(required=False)
 

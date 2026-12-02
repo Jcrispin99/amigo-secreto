@@ -72,3 +72,27 @@ class Event(models.Model):
     registration = models.CharField(max_length=12, default="open", choices=[("open", "Abierta"), ("closed", "Cerrada")])
     awards = models.CharField(max_length=12, default="nominations", choices=[("nominations", "Nominaciones"), ("published", "Resultados")])
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+def new_reference():
+    return token_urlsafe(16)
+
+
+class Order(models.Model):
+    """A payment for one event. It never changes price: a different price is a new order."""
+    event = models.ForeignKey(Event, on_delete=models.PROTECT, related_name="orders")
+    reference = models.CharField(max_length=40, unique=True, default=new_reference, editable=False)
+    people = models.PositiveIntegerField()
+    amount = models.DecimalField(max_digits=8, decimal_places=2)
+    currency = models.CharField(max_length=3, default="PEN", choices=CURRENCIES)
+    method = models.CharField(max_length=12, choices=[("test", "Pago de prueba")])
+    status = models.CharField(max_length=10, default="pending", choices=[
+        ("pending", "Pendiente"), ("paid", "Pagado"), ("rejected", "Rechazado"), ("cancelled", "Reemplazado")])
+    created_at = models.DateTimeField(auto_now_add=True)
+    paid_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["event"], condition=models.Q(status="pending"), name="one_pending_order_per_event"),
+            models.CheckConstraint(condition=models.Q(amount__gt=0), name="order_has_a_price"),
+        ]

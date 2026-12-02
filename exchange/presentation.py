@@ -1,6 +1,7 @@
 from urllib.parse import urlencode
 from django.db.models import Count, Exists, OuterRef
 from business.models import CURRENCIES
+from .billing import billing_data
 from .gifts import FOLDER
 from .models import Assignment, DraftPair, DrawRule, Participant
 
@@ -58,5 +59,6 @@ def pair(row):
 def organizer_state(event):
     people = ("giver", "receiver")
     return {"event": event_data(event), "invite": event.invite_code, "currencies": CURRENCIES, "roster": roster_data(),
+            "billing": billing_data(event),
             "rules": [{"id": rule.pk, "kind": rule.kind, **pair(rule)} for rule in DrawRule.objects.select_related(*people)],
             "draft": [pair(row) for row in DraftPair.objects.select_related(*people)]}

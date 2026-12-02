@@ -1,0 +1,32 @@
+"""Joins the people of an event with what it costs."""
+from django.conf import settings
+from business.http import require
+from business.payments import CURRENCY, PLANS, amount_due, checkout, quote
+from .draw import ready_ids
+from .models import Assignment
+
+
+def people_to_pay():
+    return Assignment.objects.count() + len(ready_ids())
+
+
+def require_paid(event):
+    people = people_to_pay()
+    require(quote(event, people) is None, f"Para sortear a {people} personas primero realiza el pago.")
+
+
+def start_payment(event):
+    return checkout(event, people_to_pay())
+
+
+def billing_data(event):
+    people = people_to_pay()
+    too_big = people > PLANS[-1].people
+    plan = None if too_big else quote(event, people)
+    due = plan and {"people": plan.people, "amount": f"{amount_due(event, plan):.2f}", "currency": CURRENCY}
+    return {"people": people, "test": settings.TEST_PAYMENTS, "due": due, "too_big": too_big}
+
+
+def order_data(order):
+    return {"business": order.event.organization.name, "event": order.event.name, "people": order.people, "amount": str(order.amount),
+            "currency": order.currency, "status": order.status, "test": order.method == "test"}

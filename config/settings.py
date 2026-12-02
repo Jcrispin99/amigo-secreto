@@ -26,6 +26,8 @@ DATABASES = {"default": {
     "PASSWORD": os.getenv("POSTGRES_PASSWORD", ""), "HOST": os.getenv("POSTGRES_HOST", "127.0.0.1"),
     "PORT": os.getenv("POSTGRES_PORT", "55432"),
 }}
+# The test payment approves orders without charging. Never turn it on for real customers.
+TEST_PAYMENTS = os.getenv("DJANGO_TEST_PAYMENTS", "1" if DEBUG else "0") == "1"
 AUTH_USER_MODEL = "business.User"
 AUTH_PASSWORD_VALIDATORS = [{"NAME": f"django.contrib.auth.password_validation.{name}"} for name in (
     "UserAttributeSimilarityValidator", "MinimumLengthValidator", "CommonPasswordValidator", "NumericPasswordValidator")]
