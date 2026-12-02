@@ -68,7 +68,11 @@ Nace de una app ya terminada para un solo negocio: `../ikoo-navideño`, commit `
 
 ### Idiomas
 - El texto se escribe en español en el código. Pantallas: `t("…")` y `frontend/src/locales/`. Servidor: `_("…")` y `locale/`.
-- Se usa el idioma del navegador; si no se conoce, español. Cada persona puede cambiarlo.
+- **El país decide el idioma.** El país sale de la zona horaria del equipo, sin IP y sin preguntar a nadie (`frontend/src/country.js`). Donde no se habla ninguno de los nuestros: el del navegador, o inglés.
+- La bandera de arriba abre «País» e «Idioma». Cambiar el país cambia también el idioma. La elección se guarda en ese navegador como `es-PE`.
+- El país también decide cómo se escriben montos y fechas.
+- Paquetes: `i18next` y `react-i18next` (textos), `countries-list`, `countries-and-timezones` y `country-flag-icons`. Ninguno trae traducciones: las nuestras siguen en `locales/` y solo se descarga la que se usa.
+- Para agregar un idioma: `LANGUAGES` en `i18n.js`, su archivo en `frontend/src/locales/` y su `django.po`.
 - Las pruebas fallan si un texto nuevo no está marcado o traducido.
 - Al cambiar un texto del servidor: editar `locale/*/LC_MESSAGES/django.po` y ejecutar `manage.py compilemessages -i .venv` (necesita gettext).
 
@@ -89,6 +93,7 @@ Nace de una app ya terminada para un solo negocio: `../ikoo-navideño`, commit `
 - `change-pin` devuelve el error en vez de lanzarlo. Si lo lanzara, se perdería la cuenta del fallo.
 
 ## Qué sigue, en orden
+0. **Elegir el diseño.** Hay cinco propuestas para la pantalla del trabajador y una para que el organizador elija cómo se presenta: https://claude.ai/artifact/18MKwuJnTD2MAxUAHiZvGY (privado). Cuando el dueño elija, se construyen y reemplazan a los diseños de hoy.
 1. **Probar.** El dueño lo prueba en su computadora y dice qué cambiar.
 2. **Confirmar** el mínimo de 4 personas por ronda, y revisar las traducciones con alguien que hable cada idioma.
 3. **Servidor de prueba** en secretfriend.ikoodev.com, con el pago de prueba. Preguntar antes. HTTPS, imágenes fuera de la carpeta pública, copias fuera del servidor, límite de registros por minuto en Nginx. Comprobar que el usuario de la base no sea superusuario ni tenga BYPASSRLS.
@@ -157,3 +162,10 @@ Nace de una app ya terminada para un solo negocio: `../ikoo-navideño`, commit `
 - Errores puestos a propósito en `awards.py`: 19; las pruebas vieron 18 y el otro no cambiaba nada, así que se quitó ese dato. Las pantallas no se probaron así.
 - Siete recorridos en Chrome. Se revisaron capturas de celular y computadora.
 - Las traducciones las hizo Claude; nadie más las ha revisado.
+
+### 2026-12-02 · Idioma según el país
+- El dueño pidió un paquete de idiomas que se elija según el país. Las pruebas se escribieron primero y se vieron fallar.
+- Se descartó averiguar el país por IP: obliga a guardar o enviar un dato personal.
+- Calidad: 217 pruebas del servidor, 236 de las pantallas y 7 recorridos en Chrome. Uno abre la página con reloj de São Paulo y navegador en inglés: sale en portugués.
+- Se pusieron 39 errores a propósito. Los que no se vieron al inicio se cubrieron con pruebas o eran ajustes que sobraban, y se quitaron.
+- La página pesa 36 KB más al descargarse, por las listas de países y los paquetes.
