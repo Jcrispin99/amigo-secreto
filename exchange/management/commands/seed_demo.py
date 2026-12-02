@@ -1,7 +1,6 @@
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from business.models import Event
-from exchange.gifts import SLOTS
 from exchange.models import Gift, Participant
 from exchange.scope import event_scope
 
@@ -36,6 +35,6 @@ class Command(BaseCommand):
             return
         participant = Participant(event=event, code=code, first_name=name, last_name=last_name, approved=True)
         participant.set_pin(PIN)
-        Gift.objects.bulk_create([Gift(event=event, participant=participant, slot=slot, title=title, price=20 + slot)
-                                  for slot, title in zip(range(1, SLOTS + 1), gifts, strict=True)])
+        Gift.objects.bulk_create([Gift(event=event, participant=participant, slot=slot, title=title, price=20)
+                                  for slot, title in enumerate(gifts, 1)])
         self.stdout.write(f"{code} · {name} {last_name} · clave {PIN}")
