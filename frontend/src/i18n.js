@@ -1,51 +1,61 @@
-import { useSyncExternalStore } from "react";
-import en from "./locales/en.json";
-import pt from "./locales/pt.json";
+import i18next from "i18next";
+import resourcesToBackend from "i18next-resources-to-backend";
+import { initReactI18next, useTranslation } from "react-i18next";
+import { COUNTRIES, countryHere, languageFor } from "./country";
 
 /** Spanish is the text written in the code; the others are translated in locales/. */
-export const LANGUAGES = {
-  es: { name: "Español", locale: "es-PE", texts: {} },
-  en: { name: "English", locale: "en-US", texts: en },
-  pt: { name: "Português", locale: "pt-BR", texts: pt },
-};
-const KEY = "language";
-const listeners = new Set();
-let current = firstLanguage();
+export const LANGUAGES = { es: "Español", en: "English", pt: "Português" };
+const KEY = "locale";
 
-/** The one chosen before, or the first of the browser's that we speak. */
-export function firstLanguage() {
-  const wanted = [localStorage.getItem(KEY), ...navigator.languages];
-  return (
-    wanted.map((code) => code?.slice(0, 2)).find((code) => LANGUAGES[code]) ??
-    "es"
-  );
+const load = (language) =>
+  language === "es" ? {} : import(`./locales/${language}.json`);
+
+/** A locale is a language and a country, like es-PE. */
+function isLocale(saved) {
+  const [language, country, ...rest] = saved.split("-");
+  return language in LANGUAGES && COUNTRIES.includes(country) && !rest.length;
 }
 
-export function setLanguage(language) {
-  current = language;
-  localStorage.setItem(KEY, language);
-  listeners.forEach((changed) => changed());
+export function localeIn(country) {
+  return `${languageFor(country, Object.keys(LANGUAGES))}-${country}`;
 }
 
-function subscribe(changed) {
-  listeners.add(changed);
-  return () => listeners.delete(changed);
+/** The one chosen before, or the one of the country the visitor is in. */
+export function firstLocale() {
+  const saved = localStorage.getItem(KEY) ?? "";
+  return isLocale(saved) ? saved : localeIn(countryHere());
 }
 
-export const useLanguage = () => useSyncExternalStore(subscribe, () => current);
+export function startLanguage() {
+  return i18next
+    .use(resourcesToBackend(load))
+    .use(initReactI18next)
+    .init({
+      lng: firstLocale(),
+      load: "languageOnly",
+      interpolation: { prefix: "{", suffix: "}", escapeValue: false },
+    });
+}
+
+export function setLocale(chosen) {
+  localStorage.setItem(KEY, chosen);
+  return i18next.changeLanguage(chosen);
+}
+
+export const useLocale = () => useTranslation().i18n.language;
 
 /** For amounts, dates and the server. */
-export const locale = () => LANGUAGES[current].locale;
+export const locale = () => i18next.language;
 
 /** A text in the current language, with its {places} filled. */
 export function t(text, values) {
-  const translated = LANGUAGES[current].texts[text] ?? text;
-  return translated.replace(/\{(\w+)\}/g, (_, place) => values[place]);
+  return i18next.t(text, { replace: values });
 }
 
 /** {n} is the number. */
 export function plural(n, one, many, values) {
-  return t(n === 1 ? one : many, { n, ...values });
+  const form = new Intl.PluralRules(locale()).select(n);
+  return t(form === "one" ? one : many, { n, ...values });
 }
 
 export function currencyName(code) {

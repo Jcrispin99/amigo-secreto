@@ -3,7 +3,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Gift,
-  Globe,
   Heart,
   LogOut,
   RefreshCw,
@@ -13,7 +12,8 @@ import {
 import { MadeBy } from "./Ikoodev";
 import { Brand, Button, Confirmation, GiftArt } from "./shared";
 import { showTheme } from "./themes";
-import { LANGUAGES, setLanguage, t, useLanguage } from "./i18n";
+import { countryNames, flag } from "./country";
+import { LANGUAGES, localeIn, setLocale, t, useLocale } from "./i18n";
 
 function Notice({ notice, close }) {
   if (!notice) return null;
@@ -63,22 +63,58 @@ export function Frame({ server, children }) {
   );
 }
 
-function LanguageSelect() {
+function Choice({ label, value, options, choose }) {
   return (
-    <label className="language">
-      <Globe size={16} aria-hidden="true" />
-      <select
-        aria-label={t("Idioma")}
-        value={useLanguage()}
-        onChange={(e) => setLanguage(e.target.value)}
-      >
-        {Object.entries(LANGUAGES).map(([code, { name }]) => (
+    <label className="field">
+      <span>{label}</span>
+      <select value={value} onChange={(e) => choose(e.target.value)}>
+        {options.map(({ code, name }) => (
           <option key={code} value={code}>
             {name}
           </option>
         ))}
       </select>
     </label>
+  );
+}
+
+/** A flag that opens the choice of country, which brings its language, and of language. */
+function LanguageSelect() {
+  const locale = useLocale();
+  const [language, country] = locale.split("-");
+  const languages = Object.entries(LANGUAGES);
+  return (
+    <div className="language">
+      <button className="language-button" popoverTarget="language">
+        <img
+          src={flag(country)}
+          alt={t("País e idioma")}
+          width="24"
+          height="16"
+        />
+        {LANGUAGES[language]}
+      </button>
+      <div
+        className="language-panel"
+        id="language"
+        popover="auto"
+        role="group"
+        aria-label={t("País e idioma")}
+      >
+        <Choice
+          label={t("País")}
+          value={country}
+          options={countryNames(locale)}
+          choose={(chosen) => setLocale(localeIn(chosen))}
+        />
+        <Choice
+          label={t("Idioma")}
+          value={language}
+          options={languages.map(([code, name]) => ({ code, name }))}
+          choose={(chosen) => setLocale(`${chosen}-${country}`)}
+        />
+      </div>
+    </div>
   );
 }
 

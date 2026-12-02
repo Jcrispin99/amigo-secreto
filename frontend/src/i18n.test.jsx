@@ -1,11 +1,20 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { parse } from "@babel/parser";
+import i18next from "i18next";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import en from "./locales/en.json";
 import pt from "./locales/pt.json";
-import { currencyName, firstLanguage, plural, setLanguage, t } from "./i18n";
+import {
+  currencyName,
+  firstLocale,
+  locale,
+  plural,
+  setLocale,
+  startLanguage,
+  t,
+} from "./i18n";
 import {
   REFUSED,
   SESSION,
@@ -90,35 +99,76 @@ describe("the texts", () => {
 });
 
 describe("the language", () => {
-  afterEach(() => vi.unstubAllGlobals());
-  const speaks = (...languages) => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+  /** Someone opens the page for the first time, in this time zone. */
+  const opens = (timeZone, ...languages) => {
     localStorage.clear();
     vi.stubGlobal("navigator", { languages });
-    return firstLanguage();
+    vi.spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions").mockReturnValue({
+      timeZone,
+    });
+    return firstLocale();
   };
 
-  it("is the first one of the browser that we speak", () => {
-    expect(speaks("en-GB")).toBe("en");
-    expect(speaks("fr-FR", "pt-PT", "en")).toBe("pt");
-    expect(speaks("es-MX")).toBe("es");
+  it.each([
+    ["America/Lima", "es-PE"],
+    ["America/Buenos_Aires", "es-AR"],
+    ["America/Sao_Paulo", "pt-BR"],
+    ["Europe/Lisbon", "pt-PT"],
+    ["Europe/London", "en-GB"],
+    ["Asia/Kolkata", "en-IN"],
+  ])("is the one of the country: %s", (timeZone, expected) => {
+    expect(opens(timeZone, "fr-FR")).toBe(expected);
+    expect(opens(timeZone)).toBe(expected);
   });
 
-  it("is Spanish when we speak none of them", () => {
-    expect(speaks("fr", "de")).toBe("es");
-    expect(speaks()).toBe("es");
+  it("is the browser's when the country speaks it too", () => {
+    expect(opens("America/New_York", "fr", "es-MX", "en")).toBe("es-US");
+    expect(opens("America/New_York", "pt-BR")).toBe("en-US");
+    expect(opens("America/Puerto_Rico", "en-US")).toBe("en-PR");
   });
 
-  it("is remembered when someone chooses it", () => {
-    setLanguage("pt");
-    expect(firstLanguage()).toBe("pt");
-    localStorage.setItem("language", "xx");
-    expect(firstLanguage()).not.toBe("xx");
+  it("is the browser's, or English, where none of ours is spoken", () => {
+    expect(opens("Asia/Tokyo", "ja", "pt-BR", "es")).toBe("pt-JP");
+    expect(opens("Asia/Tokyo", "ja")).toBe("en-JP");
   });
 
-  it("changes texts, amounts, dates and currencies", () => {
+  it("follows the browser's country when the time zone does not say it", () => {
+    expect(opens("UTC", "es-MX")).toBe("es-MX");
+    expect(opens("UTC", "pt")).toBe("pt-BR");
+    expect(opens(undefined, "fr")).toBe("en-FR");
+    expect(opens("UTC", "en-001")).toBe("en-US");
+    expect(opens("UTC")).toBe("en-US");
+  });
+
+  it("is remembered when someone chooses it", async () => {
+    await setLocale("pt-AO");
+    await setLocale("es-PE");
+    localStorage.setItem("locale", "pt-AO");
+    await startLanguage();
+    expect(locale()).toBe("pt-AO");
+    expect(t("Amigo secreto")).toBe(pt["Amigo secreto"]);
+  });
+
+  it.each(["xx-PE", "es-XX", "es", "", "<b>", "es-PE-x"])(
+    "is guessed again when what was saved is not valid: %s",
+    (saved) => {
+      opens("America/Lima");
+      localStorage.setItem("locale", saved);
+      expect(firstLocale()).toBe("es-PE");
+    },
+  );
+
+  it("changes texts, amounts, dates and currencies", async () => {
     expect(t("Clave de 6 números")).toBe("Clave de 6 números");
     expect(plural(1, "{n} voto", "{n} votos")).toBe("1 voto");
-    setLanguage("en");
+    expect(plural(2, "{n} de {all}", "{n} de las {all}", { all: 4 })).toBe(
+      "2 de las 4",
+    );
+    await setLocale("en-US");
     expect(t("{business} te invita", { business: "Sol" })).toBe(
       "Sol invites you",
     );
@@ -128,10 +178,49 @@ describe("the language", () => {
     expect(dateLabel("2026-12-23")).toBe("December 23");
     expect(dateLabel(null)).toBe("To be confirmed");
     expect(currencyName("EUR")).toBe("EUR · Euro");
-    setLanguage("pt");
+    await setLocale("pt-BR");
     expect(money("1234.5", "BRL")).toMatch(/R\$\s1\.234,50/);
     expect(dateLabel("2026-12-23")).toBe("23 de dezembro");
+    expect(t("Algo sin traducir")).toBe("Algo sin traducir");
   });
+
+  it("writes amounts as the country does", async () => {
+    expect(money("1234.5", "PEN")).toMatch(/S\/\s1,234\.50/);
+    await setLocale("es-AR");
+    expect(money("1234.5", "ARS")).toMatch(/\$\s1\.234,50/);
+  });
+
+  it("keeps a text as someone wrote it", async () => {
+    await setLocale("en-US");
+    const business = "<Sol> & $t(Luna) {n}";
+    expect(t("{business} te invita", { business })).toBe(
+      "<Sol> & $t(Luna) {n} invites you",
+    );
+    expect(t("{business} te invita", { business: "Sol", lng: "pt" })).toBe(
+      "Sol invites you",
+    );
+    expect(t("Nota: uno. Dos")).toBe("Nota: uno. Dos");
+  });
+
+  it.each([
+    ["en-US", en],
+    ["pt-PT", pt],
+    ["es-MX", {}],
+  ])(
+    "finds every text, and only asks for files that exist: %s",
+    async (one, catalog) => {
+      const failed = vi.fn();
+      i18next.on("failedLoading", failed);
+      await setLocale(one);
+      await startLanguage();
+      for (const [text, translated] of Object.entries(catalog)) {
+        const same = places(text).map((place) => [place.slice(1, -1), place]);
+        expect(t(text, Object.fromEntries(same))).toBe(translated);
+      }
+      i18next.off("failedLoading", failed);
+      expect(failed).not.toHaveBeenCalled();
+    },
+  );
 });
 
 describe("the page", () => {
@@ -141,26 +230,23 @@ describe("the page", () => {
     render(<App />);
     return server;
   };
-  const choose = (value) =>
-    fireEvent.change(
-      screen.getByRole("combobox", { name: /Idioma|Language/ }),
-      {
-        target: { value },
-      },
-    );
+  const choose = (label, value) =>
+    fireEvent.change(screen.getByRole("combobox", { name: label }), {
+      target: { value },
+    });
 
   it("changes when a visitor chooses another, and the server is told", async () => {
     const server = open("/", { "organizer/state": REFUSED });
     await screen.findByRole("button", { name: "Registrar mi negocio" });
-    expect(document.documentElement.lang).toBe("es");
+    expect(document.documentElement.lang).toBe("es-PE");
     expect(server.calls.at(-1).headers["Accept-Language"]).toBe("es-PE");
-    choose("en");
+    choose("Idioma", "en");
     expect(
       await screen.findByRole("button", { name: "Register my business" }),
     ).toBeInTheDocument();
-    expect(document.documentElement.lang).toBe("en");
+    expect(document.documentElement.lang).toBe("en-PE");
     expect(document.title).toMatch(/^Secret friend/);
-    expect(server.calls.at(-1).headers["Accept-Language"]).toBe("en-US");
+    expect(server.calls.at(-1).headers["Accept-Language"]).toBe("en-PE");
   });
 
   it("can be changed inside too", async () => {
@@ -169,14 +255,36 @@ describe("the page", () => {
       "participant/state": participantState(),
     });
     await screen.findByRole("heading", { name: /Hola, Ana/ });
-    choose("pt");
+    choose("País", "BR");
     expect(
       await screen.findByRole("heading", { name: /Olá, Ana/ }),
     ).toBeInTheDocument();
   });
 
+  it("follows the country, which shows its flag and its name", async () => {
+    open("/", { "organizer/state": REFUSED });
+    const button = await screen.findByRole("button", {
+      name: /^País e idioma/,
+    });
+    expect(button).toHaveTextContent("Español");
+    expect(button.querySelector("img").src).toMatch(/PE\.svg$/);
+    const countries = screen.getByRole("combobox", { name: "País" });
+    const names = [...countries.options].map(({ text }) => text);
+    expect(countries).toHaveDisplayValue("Perú");
+    expect(names.length).toBeGreaterThan(200);
+    expect(names.indexOf("Alemania")).toBeLessThan(names.indexOf("Brasil"));
+    expect(names.indexOf("Brasil")).toBeLessThan(names.indexOf("España"));
+    expect(names.indexOf("Egipto")).toBeLessThan(names.indexOf("Zambia"));
+    choose("País", "BR");
+    const changed = await screen.findByRole("button", {
+      name: /^País e idioma/,
+    });
+    expect(changed).toHaveTextContent("Português");
+    expect(changed.querySelector("img").src).toMatch(/BR\.svg$/);
+  });
+
   it("shows the currencies in the language", async () => {
-    setLanguage("en");
+    await setLocale("en-US");
     open("/", { "organizer/state": organizerState() });
     fireEvent.click(await screen.findByRole("button", { name: "Event" }));
     expect(
@@ -185,7 +293,7 @@ describe("the page", () => {
   });
 
   it("says the payment result in the language", async () => {
-    setLanguage("en");
+    await setLocale("en-US");
     const order = { amount: "19.00", currency: "PEN", status: "paid" };
     open("/pago/abc", { "organizer/order": order });
     await waitFor(() =>

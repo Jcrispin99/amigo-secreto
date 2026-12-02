@@ -267,5 +267,7 @@
   "Procesando…": "Working…",
   "Confirmar": "Confirm",
   "No pudimos conectar. Revisa tu internet e intenta de nuevo.": "We could not connect. Check your internet and try again.",
-  "{n} listos": "{n} ready"
+  "{n} listos": "{n} ready",
+  "País e idioma": "Country and language",
+  "País": "Country"
 }

@@ -66,7 +66,9 @@ async function confirm(page) {
 }
 
 async function newPerson(browser) {
-  return (await browser.newContext({ locale: "es-PE" })).newPage();
+  return (
+    await browser.newContext({ locale: "es-PE", timezoneId: "America/Lima" })
+  ).newPage();
 }
 
 async function fitsPhone(page, name) {
@@ -306,12 +308,15 @@ test("the organizer chooses a design and everyone sees it", async ({
   await fitsPhone(ana, "diseno-noche-dentro");
 });
 
-test("each visitor reads their language and can choose another", async ({
+test("each visitor reads the language of their country and can choose another", async ({
   browser,
   page,
 }) => {
   const link = await registerBusiness(page, "Hotel", "hotel@example.com");
-  const abroad = await browser.newContext({ locale: "pt-BR" });
+  const abroad = await browser.newContext({
+    locale: "en-US",
+    timezoneId: "America/Sao_Paulo",
+  });
   const visitor = await abroad.newPage();
   await visitor.goto(link);
   await expect(
@@ -324,7 +329,9 @@ test("each visitor reads their language and can choose another", async ({
   await button(visitor, "Entrar").click();
   await expect(visitor.getByRole("alert")).toContainText("não conferem");
 
-  await page.getByLabel("Idioma").selectOption("en");
+  await page.getByRole("button", { name: "País e idioma" }).click();
+  await fitsPhone(page, "idioma-elegir");
+  await page.getByRole("combobox", { name: "Idioma" }).selectOption("en");
   await expect(
     page.getByRole("heading", { name: "Hello, Hotel" }),
   ).toBeVisible();

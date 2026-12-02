@@ -9,7 +9,11 @@ export default defineConfig({
       "/api": "http://127.0.0.1:8010",
     },
   },
-  build: { assetsDir: "" },
+  // Each flag is its own file: a visitor only downloads the one of their country.
+  build: {
+    assetsDir: "",
+    assetsInlineLimit: (path) => (path.endsWith(".svg") ? false : undefined),
+  },
   test: {
     include: ["src/**/*.test.{js,jsx}"],
     environment: "jsdom",

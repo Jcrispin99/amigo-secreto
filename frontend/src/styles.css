@@ -1773,20 +1773,37 @@ a.button {
   }
 }
 
-.language {
+.language-button {
   display: flex;
   align-items: center;
-  gap: 6px;
-  color: var(--muted);
-}
-.language select {
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 12px;
   border: 1px solid var(--line-strong);
-  border-radius: 8px;
+  border-radius: 22px;
   background: var(--surface);
   color: var(--text);
-  min-height: 40px;
-  padding: 6px 8px;
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.language-button img {
+  border-radius: 3px;
+}
+.language-panel {
+  width: min(320px, calc(100vw - 32px));
+  margin: auto;
+  padding: 22px;
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--text);
+}
+.language-panel:popover-open {
+  display: grid;
+  gap: 16px;
+}
+.language-panel::backdrop {
+  background: rgb(0 0 0 / 45%);
 }
 .topbar > .language {
   margin-left: auto;

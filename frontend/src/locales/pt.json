@@ -267,5 +267,7 @@
   "Procesando…": "Processando…",
   "Confirmar": "Confirmar",
   "No pudimos conectar. Revisa tu internet e intenta de nuevo.": "Não conseguimos conectar. Verifique sua internet e tente de novo.",
-  "{n} listos": "{n} prontos"
+  "{n} listos": "{n} prontos",
+  "País e idioma": "País e idioma",
+  "País": "País"
 }

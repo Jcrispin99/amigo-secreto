@@ -68,6 +68,12 @@ class VisitorTests(ApiCase):
         self.assertIn("não conferem", self.wrong_login("pt-BR"))
         self.assertIn("não conferem", self.wrong_login("pt"))
 
+    def test_the_country_does_not_change_the_language(self):
+        self.assertIn("no coinciden", self.wrong_login("es-MX"))
+        self.assertIn("do not match", self.wrong_login("en-JP"))
+        self.assertIn("não conferem", self.wrong_login("pt-PT"))
+        self.assertIn("não conferem", self.wrong_login("pt-AO"))
+
     def test_other_languages_read_spanish(self):
         self.assertIn("no coinciden", self.wrong_login("fr"))
         self.assertIn("no coinciden", self.wrong_login(""))
