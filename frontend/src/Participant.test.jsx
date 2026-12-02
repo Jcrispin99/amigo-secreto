@@ -1,7 +1,13 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { expect, it } from "vitest";
 import App from "./App";
-import { EVENT, REFUSED, fakeServer, participantState } from "./fake-server";
+import {
+  EVENT,
+  REFUSED,
+  SESSION,
+  fakeServer,
+  participantState,
+} from "./fake-server";
 
 const INVITATION = {
   business: "Panadería Sol",
@@ -12,7 +18,7 @@ const INVITATION = {
 function open(state, routes = {}) {
   window.history.replaceState({}, "", "/i/codigo123");
   const server = fakeServer({
-    session: { csrfToken: "token" },
+    session: SESSION,
     invitation: INVITATION,
     "participant/state": state,
     ...routes,
@@ -235,4 +241,26 @@ it("amounts follow the currency of the event", async () => {
   open(participantState({ event: { ...EVENT, currency: "USD", date: null } }));
   expect(await screen.findByText(/USD\s50.00/)).toBeInTheDocument();
   expect(screen.getByText("Por confirmar")).toBeInTheDocument();
+});
+
+const ikoodev = () =>
+  screen
+    .getAllByRole("link", { name: /Ikoodev/ })
+    .map((link) => new URL(link.href).searchParams.get("utm_medium"));
+
+it("the invitation says who makes it", async () => {
+  open(REFUSED);
+  await screen.findByRole("heading", { name: "Panadería Sol te invita" });
+  expect(ikoodev()).toEqual(["invitacion"]);
+});
+
+it("Ikoodev is presented once the secret friend is known", async () => {
+  open(
+    participantState({
+      gifts: GIFTS,
+      recipient: { id: 2, name: "Luis Paz", gifts: GIFTS },
+    }),
+  );
+  await goTo("Mi amigo secreto");
+  expect(ikoodev()).toEqual(["sorteo", "pie"]);
 });

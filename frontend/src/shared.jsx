@@ -14,7 +14,7 @@ export function Brand() {
       </span>
       <span>
         amigo secreto<span className="brand-dot">.</span>
-        <small>CELEBREMOS JUNTOS</small>
+        <small>POR IKOODEV</small>
       </span>
     </div>
   );

@@ -24,6 +24,8 @@ export function fakeServer(routes) {
   };
 }
 
+export const SESSION = { csrfToken: "token", free_people: 20 };
+
 export const REFUSED = { http: 401, error: "Ingresa para continuar." };
 
 export const EVENT = {
@@ -69,7 +71,7 @@ export function organizerState(changes = {}) {
         drawn: true,
       },
     ],
-    billing: { people: 4, test: true, due: null, too_big: false },
+    billing: { people: 4, free: 20, test: true, due: null, too_big: false },
     rules: [],
     draft: [],
     ...changes,

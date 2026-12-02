@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { CreditCard, Shuffle } from "lucide-react";
+import { IkoodevLink } from "./Ikoodev";
 import SearchSelect from "./SearchSelect";
 import { Badge, Button, PageTitle, money } from "./shared";
 
@@ -187,8 +188,8 @@ function Payment({ billing, act, busy }) {
   return (
     <div className="draft">
       <p>
-        <strong>{`Para sortear a ${billing.people} personas falta el pago.`}</strong>{" "}
-        {`Cubre hasta ${people} personas.`}
+        <strong>{`Tu grupo tiene ${billing.people} personas.`}</strong>{" "}
+        {`Gratis es hasta ${billing.free}. El plan Pro cubre hasta ${people}.`}
       </p>
       {billing.test && (
         <p className="small-note">
@@ -206,7 +207,9 @@ function NextStep({ state, ready, act, ask, busy }) {
   if (state.billing.too_big)
     return (
       <p className="draft">
-        {`Son ${state.billing.people} personas. Escríbenos para darte un precio.`}
+        {`Son ${state.billing.people} personas. `}
+        <IkoodevLink place="grupo-grande">Escríbenos</IkoodevLink>
+        {" para darte un precio."}
       </p>
     );
   if (state.billing.due)

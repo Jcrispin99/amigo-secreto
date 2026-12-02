@@ -28,6 +28,9 @@ export async function stateOf(role) {
   }
 }
 
-export async function refreshToken() {
-  csrfToken = (await request("session")).csrfToken;
+/** What every visitor gets: the token of the forms and how many people are free. */
+export async function openSession() {
+  const session = await request("session");
+  csrfToken = session.csrfToken;
+  return session;
 }

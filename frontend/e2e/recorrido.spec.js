@@ -84,10 +84,14 @@ async function fitsPhone(page, name) {
   await page.screenshot({ path: `test-results/${name}-computadora.png` });
 }
 
-function seed(email) {
-  execFileSync("../.venv/bin/python", ["../manage.py", "seed_demo", email], {
-    env: { ...process.env, POSTGRES_DB: "test_amigo" },
-  });
+function seed(email, people) {
+  execFileSync(
+    "../.venv/bin/python",
+    ["../manage.py", "seed_demo", email, people],
+    {
+      env: { ...process.env, POSTGRES_DB: "test_amigo" },
+    },
+  );
 }
 
 test("a business pays, draws and each person sees only their secret friend", async ({
@@ -96,6 +100,8 @@ test("a business pays, draws and each person sees only their secret friend", asy
 }) => {
   const failures = [];
   page.on("pageerror", (error) => failures.push(error.message));
+  await page.goto("/");
+  await fitsPhone(page, "entrada");
   const link = await registerBusiness(page, "Panadería Sol", "sol@example.com");
   await fitsPhone(page, "organizador");
 
@@ -118,7 +124,7 @@ test("a business pays, draws and each person sees only their secret friend", asy
   await button(ana, "Mi amigo secreto").click();
   await expect(ana.getByText("Falta que te aprueben")).toBeVisible();
 
-  seed("sol@example.com");
+  seed("sol@example.com", "24");
   await button(page, "Actualizar").click();
   await button(page, "Participantes").click();
   const row = page.getByRole("row", { name: /Ana Prueba/ });
@@ -129,7 +135,7 @@ test("a business pays, draws and each person sees only their secret friend", asy
   await button(page, "Sorteo").click();
   await expect(page.getByText(/pago de prueba/)).toBeVisible();
   await fitsPhone(page, "pagar");
-  await page.getByRole("button", { name: /Pagar S\/\s49.00/ }).click();
+  await page.getByRole("button", { name: /Pagar S\/\s19.00/ }).click();
   await expect(page).toHaveURL(/\/pago\//);
   await fitsPhone(page, "pago");
   await button(page, "Rechazar pago").click();
@@ -147,10 +153,10 @@ test("a business pays, draws and each person sees only their secret friend", asy
 
   await button(page, "Sorteo").click();
   await button(page, "Previsualizar sorteo").click();
-  await expect(page.getByText("Borrador con 9 personas.")).toBeVisible();
+  await expect(page.getByText("Borrador con 25 personas.")).toBeVisible();
   await button(page, "Ver parejas").click();
   const pairs = await page.locator(".draft-pairs li").allTextContents();
-  expect(pairs).toHaveLength(9);
+  expect(pairs).toHaveLength(25);
   await fitsPhone(page, "borrador");
   await button(ana, "Actualizar").click();
   await expect(ana.getByText("Espera el sorteo")).toBeVisible();
@@ -201,6 +207,17 @@ test("a forgotten PIN waits, is replaced by a temporary one and must be changed"
   await luis.getByLabel("Clave nueva").fill(NEW_PIN);
   await button(luis, "Guardar mi clave").click();
   await expect(luis.getByRole("heading", { name: /Hola, Luis/ })).toBeVisible();
+});
+
+test("a small team draws for free", async ({ page }) => {
+  await registerBusiness(page, "Taller", "taller@example.com");
+  await expect(page.getByText("Plan gratis · 0 de 20 personas")).toBeVisible();
+  seed("taller@example.com", "20");
+  await button(page, "Actualizar").click();
+  await button(page, "Sorteo").click();
+  await expect(page.getByRole("button", { name: /Pagar/ })).toBeHidden();
+  await button(page, "Previsualizar sorteo").click();
+  await expect(page.getByText("Borrador con 20 personas.")).toBeVisible();
 });
 
 test("a second business does not see the first one", async ({ page }) => {

@@ -13,14 +13,15 @@ Nace de una app ya terminada para un solo negocio: `../ikoo-navideño`, commit `
 3. Los trabajadores entran con un **enlace de invitación** y se registran.
 4. Es para **cualquier país**: no se pide DNI. Cada persona entra con un **código** (el de trabajador o uno inventado) y una **clave** de 6 números.
 5. El sitio será **secretfriend.ikoodev.com**. Todavía no está publicado.
-6. El pago real se construye después. Por ahora hay un **pago de prueba**, porque primero se quiere probar.
+6. **Gratis como gancho**: la app promociona a **Ikoodev** (ikoodev.com). Solo los grupos grandes pagan un plan **Pro** barato.
+7. El pago real se construye después. Por ahora hay un **pago de prueba**, porque primero se quiere probar.
 
 ## Propuesto, falta confirmar
 | Tema | Propuesta | Motivo |
 |---|---|---|
 | Qué se paga exactamente | Ver el borrador **y** publicar | Si ver las parejas fuera gratis, podrían copiarlas y no pagar |
 | Forma de pago real | Por definir. Yape solo sirve en Perú | Primero se prueba con el pago de prueba |
-| Precio | Gratis hasta 5, S/ 49 hasta 30, S/ 99 hasta 100 | Hipótesis sin validar |
+| Precio | Gratis hasta 20 personas. Pro hasta 100 por S/ 19. Más de 100: escribir a Ikoodev | El dueño pidió gratis con límite y Pro barato; los números los propuso Claude |
 | Personas por ronda | 4 como mínimo | Con 2 o 3 se deduce quién regala |
 | Servidor | Por definir | El servidor actual es compartido y tiene poco espacio |
 
@@ -39,10 +40,15 @@ Nace de una app ya terminada para un solo negocio: `../ikoo-navideño`, commit `
 
 ### Cómo funciona el pago
 - Se cobra según las personas que entran: las ya sorteadas más las listas. Crecer solo cuesta la diferencia.
-- Previsualizar y publicar revisan el pago. Los precios son los propuestos, sin confirmar.
+- Previsualizar y publicar revisan el pago. Los números están en un solo lugar: `PLANS` en `business/payments.py`.
 - Un pedido nunca cambia de precio: si cambia, se reemplaza por otro. Repetir un resultado no cambia nada.
 - Un pago de prueba **deja de contar** si `TEST_PAYMENTS` está apagado. Por defecto está apagado en el sitio real.
 - La pasarela real llamará a `payments.settle`, igual que la página de prueba.
+
+### Promoción de Ikoodev
+- Pie de todas las pantallas, tarjeta en el panel del organizador y tarjeta después de conocer al amigo secreto.
+- Cada enlace dice desde dónde se hizo clic (`utm_medium`). No envía datos del evento ni de la persona.
+- El texto «Desarrollo de software a medida» viene de ikoodev.com. El 2026-12-02 esa página casi no mostraba texto ni contacto a un lector automático.
 
 ### Otras decisiones
 - Los cambios de un evento se hacen de uno en uno (`access.locked`), sin impedir que la gente se inscriba.
@@ -62,7 +68,7 @@ Nace de una app ya terminada para un solo negocio: `../ikoo-navideño`, commit `
 
 ## Qué sigue, en orden
 1. **Probar.** El dueño lo prueba en su computadora y dice qué cambiar.
-2. **Confirmar** precios, mínimo de 4 personas y que el borrador también se paga.
+2. **Confirmar** los números del plan gratis y Pro, y el mínimo de 4 personas.
 3. **Servidor de prueba** en secretfriend.ikoodev.com, con el pago de prueba. Preguntar antes. HTTPS, imágenes fuera de la carpeta pública, copias fuera del servidor, límite de registros por minuto en Nginx. Comprobar que el usuario de la base no sea superusuario ni tenga BYPASSRLS.
 4. **Pago real** y términos y privacidad.
 5. **Panel del dueño.** Negocios, pagos y soporte, sin ver parejas. Hoy una contraseña olvidada de organizador se cambia con `manage.py changepassword`.
@@ -118,3 +124,7 @@ Los premios y nominaciones pueden esperar a la etapa 6 si falta tiempo.
 - Chrome descubrió un defecto: tras cambiar la clave temporal, la persona se quedaba en el formulario con las claves escritas. Corregido con prueba.
 - Se revisaron capturas de celular y computadora y se arreglaron cortes, textos encimados y letra pequeña.
 - Las letras ya no se piden a Google.
+
+### 2026-12-02 · Gratis con límite, Pro y promoción
+- Se cambiaron los planes y se agregó Ikoodev. Las pruebas se escribieron primero y se vieron fallar.
+- Calidad: 183 pruebas del servidor y 47 de las pantallas; 4 recorridos en Chrome, uno de un grupo gratis. Se revisaron capturas de celular y computadora.

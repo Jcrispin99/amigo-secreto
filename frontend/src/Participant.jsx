@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { request, stateOf } from "./api";
 import Gifts from "./Gifts";
+import { Promo } from "./Ikoodev";
 import { Frame, Outside, OutsideForm, Shell } from "./Layout";
 import {
   Button,
@@ -217,18 +218,21 @@ function Recipient({ state }) {
         Un detalle elegido por ti puede alegrarle el día a alguien.
       </PageTitle>
       {recipient ? (
-        <section className="card recipient-card">
-          <span className="empty-icon">
-            <Gift size={34} />
-          </span>
-          <span className="eyebrow">TE TOCA SORPRENDER A</span>
-          <h2>{recipient.name}</h2>
-          <p>Estas son sus tres ideas. Elige una.</p>
-          <GiftLinks gifts={recipient.gifts} currency={event.currency} />
-          <p className="small-note">
-            {`Presupuesto: ${money(event.budget, event.currency)} · Entrega: ${dateLabel(event.date)}`}
-          </p>
-        </section>
+        <>
+          <section className="card recipient-card">
+            <span className="empty-icon">
+              <Gift size={34} />
+            </span>
+            <span className="eyebrow">TE TOCA SORPRENDER A</span>
+            <h2>{recipient.name}</h2>
+            <p>Estas son sus tres ideas. Elige una.</p>
+            <GiftLinks gifts={recipient.gifts} currency={event.currency} />
+            <p className="small-note">
+              {`Presupuesto: ${money(event.budget, event.currency)} · Entrega: ${dateLabel(event.date)}`}
+            </p>
+          </section>
+          <Promo place="sorteo" />
+        </>
       ) : (
         <section className="card">
           <Empty icon={LockKeyhole} title={title}>
@@ -309,6 +313,7 @@ export default function Participant({ invite }) {
           <Outside
             title={`${invitation.business} te invita`}
             text="Un regalo pensado con cariño. Un compañero por sorprender."
+            place="invitacion"
           >
             <Entry invitation={invitation} invite={invite} server={server} />
           </Outside>

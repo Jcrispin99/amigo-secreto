@@ -11,6 +11,7 @@ import {
 import { stateOf } from "./api";
 import DrawPlanner, { drawSummary } from "./DrawPlanner";
 import { Frame, Outside, OutsideForm, Shell } from "./Layout";
+import { Promo } from "./Ikoodev";
 import Roster from "./Roster";
 import { Badge, Button, Field, PageTitle, Step } from "./shared";
 import useServer from "./useServer";
@@ -39,7 +40,7 @@ function Account({ isNew }) {
   );
 }
 
-function Entry({ server }) {
+function Entry({ server, freePeople }) {
   const [mode, setMode] = useState("welcome");
   const { act, busy } = server;
   const back = () => setMode("welcome");
@@ -83,6 +84,7 @@ function Entry({ server }) {
         Registra tu negocio, comparte un enlace y deja que el sorteo haga el
         resto.
       </p>
+      <p className="free-note">{`Gratis hasta ${freePeople} personas.`}</p>
       <Button onClick={() => setMode("register")}>Registrar mi negocio</Button>
       <Button secondary onClick={() => setMode("login")}>
         Ya tengo cuenta
@@ -130,6 +132,12 @@ function Invitation({ invite, event, tell }) {
   );
 }
 
+function planText({ people, free, due, too_big }) {
+  if (due || too_big) return "Tu grupo necesita el plan Pro";
+  if (people > free) return "Plan Pro activo";
+  return `Plan gratis · ${people} de ${free} personas`;
+}
+
 function Home({ state, server, navigate }) {
   const { roster, event } = state;
   const { drawn, ready, missing } = drawSummary(roster);
@@ -139,6 +147,9 @@ function Home({ state, server, navigate }) {
       <PageTitle eyebrow="TU EVENTO" title={`Hola, ${event.business}`}>
         Sigue estos pasos para organizar tu amigo secreto.
       </PageTitle>
+      <p className="plan-note">
+        <Badge>{planText(state.billing)}</Badge>
+      </p>
       <div className="admin-stack">
         <Invitation invite={state.invite} event={event} tell={server.tell} />
         <section className="card journey">
@@ -169,6 +180,7 @@ function Home({ state, server, navigate }) {
             <Button onClick={() => navigate("draw")}>Ir a sortear</Button>
           </div>
         </section>
+        <Promo place="panel" />
       </div>
     </>
   );
@@ -314,18 +326,22 @@ function Panel({ state, server }) {
 }
 
 export default function Organizer() {
-  const server = useServer(async () => ({ state: await stateOf("organizer") }));
+  const server = useServer(async (session) => ({
+    freePeople: session.free_people,
+    state: await stateOf("organizer"),
+  }));
   return (
     <Frame server={server}>
-      {({ state }) =>
+      {({ state, freePeople }) =>
         state ? (
           <Panel state={state} server={server} />
         ) : (
           <Outside
             title="El amigo secreto de tu equipo, sin papelitos."
             text="Inscripciones, regalos y sorteo en un solo lugar."
+            place="entrada"
           >
-            <Entry server={server} />
+            <Entry server={server} freePeople={freePeople} />
           </Outside>
         )
       }

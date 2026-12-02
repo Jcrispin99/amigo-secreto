@@ -9,6 +9,7 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
+import { MadeBy } from "./Ikoodev";
 import { Brand, Button, Confirmation, GiftArt } from "./shared";
 
 function Notice({ notice, close }) {
@@ -129,7 +130,7 @@ export function Shell({ server, event, who, role, pages, logout }) {
           {page.draw(navigate)}
         </main>
         <footer className="app-footer">
-          Amigo secreto · Celebrar también es compartir.
+          <MadeBy place="pie" />
         </footer>
       </div>
     </div>
@@ -137,7 +138,7 @@ export function Shell({ server, event, who, role, pages, logout }) {
 }
 
 /** The screen of someone who is outside: a story on one side and a card on the other. */
-export function Outside({ title, text, children }) {
+export function Outside({ title, text, place, children }) {
   return (
     <div className="auth-page">
       <header className="auth-header">
@@ -162,6 +163,9 @@ export function Outside({ title, text, children }) {
         </section>
         <section className="auth-card card">{children}</section>
       </main>
+      <footer className="app-footer">
+        <MadeBy place={place} />
+      </footer>
     </div>
   );
 }

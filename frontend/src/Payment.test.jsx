@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { expect, it } from "vitest";
 import App from "./App";
-import { REFUSED, fakeServer } from "./fake-server";
+import { REFUSED, SESSION, fakeServer } from "./fake-server";
 
 const ORDER = {
   business: "Panadería Sol",
@@ -16,7 +16,7 @@ const ORDER = {
 function open(order, routes = {}) {
   window.history.replaceState({}, "", "/pago/ref123");
   const server = fakeServer({
-    session: { csrfToken: "token" },
+    session: SESSION,
     "organizer/order": order,
     ...routes,
   });

@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { refreshToken, request } from "./api";
+import { openSession, request } from "./api";
 
 const OFFLINE = "No pudimos conectar. Revisa tu internet e intenta de nuevo.";
 
-/** Loads a screen's data and sends its actions, one at a time. `load` gives the data. */
+/** Loads a screen's data and sends its actions, one at a time. `load` gives the data from the session. */
 export default function useServer(load) {
   const [data, setData] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -11,8 +11,8 @@ export default function useServer(load) {
   const [dialog, setDialog] = useState(null);
 
   async function reload() {
-    await refreshToken();
-    setData(await load());
+    const session = await openSession();
+    setData(await load(session));
   }
   /** Runs a task. Returns its result, or null after showing what went wrong. */
   async function attempt(task) {

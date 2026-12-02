@@ -7,12 +7,18 @@ import {
 } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import App from "./App";
-import { EVENT, REFUSED, fakeServer, organizerState } from "./fake-server";
+import {
+  EVENT,
+  REFUSED,
+  SESSION,
+  fakeServer,
+  organizerState,
+} from "./fake-server";
 
 function open(state, routes = {}) {
   window.history.replaceState({}, "", "/");
   const server = fakeServer({
-    session: { csrfToken: "token" },
+    session: SESSION,
     "organizer/state": state,
     ...routes,
   });
@@ -86,7 +92,7 @@ it("offers to try again when there is no connection", async () => {
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "No pudimos conectar",
   );
-  fakeServer({ session: {}, "organizer/state": REFUSED });
+  fakeServer({ session: SESSION, "organizer/state": REFUSED });
   await goTo("Volver a intentar");
   expect(
     await screen.findByRole("button", { name: "Registrar mi negocio" }),
@@ -186,18 +192,21 @@ const EIGHT_READY = Array.from({ length: 8 }, (_, index) => ({
 }));
 
 it("asks to pay before drawing and goes to the payment page", async () => {
-  const due = { people: 30, amount: "49.00", currency: "PEN" };
+  const due = { people: 100, amount: "19.00", currency: "PEN" };
   const server = open(
     organizerState({
       roster: EIGHT_READY,
-      billing: { people: 8, test: true, due, too_big: false },
+      billing: { people: 25, free: 20, test: true, due, too_big: false },
     }),
     { "organizer/checkout": { url: "#/pago/ref123" } },
   );
   await goTo("Sorteo");
   expect(screen.queryByRole("button", { name: /Previsualizar/ })).toBeNull();
-  const pay = screen.getByRole("button", { name: /Pagar S\/\s49.00/ });
+  const pay = screen.getByRole("button", { name: /Pagar S\/\s19.00/ });
   expect(screen.getByText(/pago de prueba/i)).toBeInTheDocument();
+  expect(screen.getByText(/Tu grupo tiene 25 personas/)).toBeInTheDocument();
+  expect(screen.getByText(/Gratis es hasta 20/)).toBeInTheDocument();
+  expect(screen.getByText(/plan Pro cubre hasta 100/)).toBeInTheDocument();
   fireEvent.click(pay);
   await waitFor(() => expect(window.location.hash).toBe("#/pago/ref123"));
   expect(server.sent("organizer/checkout")).toEqual({});
@@ -207,11 +216,14 @@ it("explains when a group is bigger than every plan", async () => {
   open(
     organizerState({
       roster: EIGHT_READY,
-      billing: { people: 101, test: true, due: null, too_big: true },
+      billing: { people: 101, free: 20, test: true, due: null, too_big: true },
     }),
   );
   await goTo("Sorteo");
-  expect(screen.getByText(/Escríbenos/)).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Escríbenos" })).toHaveAttribute(
+    "href",
+    "https://ikoodev.com/?utm_source=amigo-secreto&utm_medium=grupo-grande",
+  );
   expect(screen.queryByRole("button", { name: /Previsualizar/ })).toBeNull();
 });
 
@@ -301,4 +313,50 @@ it("leaves the panel", async () => {
   expect(
     await screen.findByRole("button", { name: "Registrar mi negocio" }),
   ).toBeInTheDocument();
+});
+
+function promises(place) {
+  return screen
+    .getAllByRole("link", { name: /Ikoodev/ })
+    .map((link) => link.href)
+    .filter((href) => href.endsWith(`utm_medium=${place}`));
+}
+
+it("visitors see that it is free and who makes it", async () => {
+  open(REFUSED);
+  expect(
+    await screen.findByText("Gratis hasta 20 personas."),
+  ).toBeInTheDocument();
+  expect(promises("entrada")).toEqual([
+    "https://ikoodev.com/?utm_source=amigo-secreto&utm_medium=entrada",
+  ]);
+});
+
+it("the panel presents Ikoodev without sending it any data of the event", async () => {
+  open(organizerState());
+  await screen.findByRole("heading", { name: "Hola, Panadería Sol" });
+  expect(promises("panel")).toHaveLength(1);
+  expect(promises("pie")).toHaveLength(1);
+  for (const link of screen.getAllByRole("link", { name: /Ikoodev/ })) {
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener");
+  }
+});
+
+it.each([
+  [{ people: 4, due: null }, "Plan gratis · 4 de 20 personas"],
+  [{ people: 20, due: null }, "Plan gratis · 20 de 20 personas"],
+  [{ people: 21, due: null }, "Plan Pro activo"],
+  [
+    { people: 21, due: { people: 100, amount: "19.00", currency: "PEN" } },
+    "Tu grupo necesita el plan Pro",
+  ],
+  [{ people: 101, due: null, too_big: true }, "Tu grupo necesita el plan Pro"],
+])("the panel says the plan of %o", async (billing, text) => {
+  open(
+    organizerState({
+      billing: { free: 20, test: true, too_big: false, ...billing },
+    }),
+  );
+  expect(await screen.findByText(text)).toBeInTheDocument();
 });

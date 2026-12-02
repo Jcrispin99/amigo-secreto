@@ -16,7 +16,7 @@ Para no inscribir a muchas personas a mano, con el negocio ya registrado y en **
 .venv/bin/python manage.py seed_demo correo@del-organizador.com
 ```
 
-Agrega ocho personas inventadas (`DEMO-1` a `DEMO-8`, clave `482913`), aprobadas y con sus regalos.
+Agrega ocho personas inventadas (`DEMO-1` a `DEMO-8`, clave `482913`), aprobadas y con sus regalos. Para probar el plan Pro, agrega 25: escribe `25` al final del comando.
 
 El pago de prueba no cobra. Solo está activo en pruebas; en el sitio real hay que pedirlo con `DJANGO_TEST_PAYMENTS=1`.
 
