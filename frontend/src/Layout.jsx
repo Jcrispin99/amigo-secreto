@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { MadeBy } from "./Ikoodev";
 import { Brand, Button, Confirmation, GiftArt } from "./shared";
+import { showTheme } from "./themes";
 
 function Notice({ notice, close }) {
   if (!notice) return null;
@@ -39,8 +40,10 @@ function Loading({ server }) {
   );
 }
 
-/** Messages and questions around a screen, which is drawn once its data is here. */
+/** Messages and questions around a screen, which is drawn once its data is here, in its design. */
 export function Frame({ server, children }) {
+  const theme = server.data?.theme;
+  useEffect(() => showTheme(theme), [theme]);
   return (
     <>
       <a className="skip-link" href="#main">

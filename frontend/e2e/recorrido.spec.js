@@ -278,3 +278,30 @@ test("people propose and vote once, and winners appear when published", async ({
   await expect(ana.getByText("Nadie votó aquí.")).toBeVisible();
   await fitsPhone(ana, "los-mas-resultados");
 });
+
+test("the organizer chooses a design and everyone sees it", async ({
+  browser,
+  page,
+}) => {
+  const link = await registerBusiness(page, "Café", "cafe@example.com");
+  const ana = await newPerson(browser);
+  await join(ana, link, "ana", "Ana");
+  await button(page, "Evento").click();
+  for (const [name, theme] of [
+    ["Nieve", "snow"],
+    ["Fiesta", "party"],
+    ["Amor y amistad", "love"],
+    ["Noche", "night"],
+  ]) {
+    await button(page, name).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    const visitor = await newPerson(browser);
+    await visitor.goto(link);
+    await expect(visitor.locator("html")).toHaveAttribute("data-theme", theme);
+    await fitsPhone(visitor, `diseno-${theme}`);
+    await button(ana, "Actualizar").click();
+    await expect(ana.locator("html")).toHaveAttribute("data-theme", theme);
+  }
+  await fitsPhone(page, "diseno-selector");
+  await fitsPhone(ana, "diseno-noche-dentro");
+});

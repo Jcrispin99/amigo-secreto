@@ -35,6 +35,7 @@ export const EVENT = {
   budget: "50.00",
   currency: "PEN",
   registration: "open",
+  theme: "christmas",
 };
 
 export function organizerState(changes = {}) {

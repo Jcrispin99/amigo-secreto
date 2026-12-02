@@ -247,7 +247,11 @@ export default function Participant({ invite }) {
     const query = new URLSearchParams({ invite });
     const invitation = await request(`invitation?${query}`);
     const state = await stateOf("participant");
-    return { invitation, state: state?.invite === invite ? state : null };
+    return {
+      invitation,
+      state: state?.invite === invite ? state : null,
+      theme: invitation.theme,
+    };
   });
   return (
     <Frame server={server}>
