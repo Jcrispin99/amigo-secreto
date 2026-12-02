@@ -3,6 +3,7 @@ from functools import wraps
 from django.core.exceptions import PermissionDenied
 from django.middleware.csrf import rotate_token
 from django.utils.crypto import constant_time_compare
+from django.utils.translation import gettext_lazy as _
 from business.http import SignedOut, endpoint
 from business.models import Event
 from .models import Participant
@@ -48,7 +49,7 @@ def participant_endpoint(method="POST", temporary_pin=False):
                 event = locked(event, method)
                 participant = signed_in(saved)
                 if participant.pin_temporary and not temporary_pin:
-                    raise PermissionDenied("Primero elige tu clave nueva.")
+                    raise PermissionDenied(_("Primero elige tu clave nueva."))
                 return view(request, data, event, participant)
         return endpoint(method)(scoped)
     return decorate
@@ -59,7 +60,7 @@ def organized_event(user):
         raise SignedOut
     event = Event.objects.select_related("organization").filter(organization__members=user).order_by("-pk").first()
     if event is None:
-        raise PermissionDenied("Tu cuenta no organiza ningún evento.")
+        raise PermissionDenied(_("Tu cuenta no organiza ningún evento."))
     return event
 
 

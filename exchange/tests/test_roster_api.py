@@ -86,8 +86,7 @@ class SettingsTests(EventCase):
 
     def test_the_organizer_can_choose_among_known_currencies(self):
         currencies = self.get("organizer/state", self.organizer).json()["currencies"]
-        self.assertIn(["PEN", "Soles (Perú)"], currencies)
-        self.assertIn(["USD", "Dólares (EE. UU.)"], currencies)
+        self.assertEqual((currencies[:2], len(currencies)), (["PEN", "USD"], 18))
 
     def test_the_organizer_chooses_a_design_that_everyone_sees(self):
         person, browser = self.ready("ana")

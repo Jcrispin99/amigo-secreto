@@ -1,7 +1,8 @@
 from secrets import SystemRandom
+from django.utils.translation import gettext_lazy as _
 
 SEARCH_LIMIT = 200_000
-NO_CIRCLE = "No se encontró un sorteo que cumpla estas reglas. Quita o cambia alguna e inténtalo de nuevo."
+NO_CIRCLE = _("No se encontró un sorteo que cumpla estas reglas. Quita o cambia alguna e inténtalo de nuevo.")
 
 
 def make_assignments(participants, avoid=(), force=None):
@@ -13,9 +14,9 @@ def make_assignments(participants, avoid=(), force=None):
     """
     people = list(participants)
     if len(people) < 2:
-        raise ValueError("Se necesitan al menos dos participantes.")
+        raise ValueError(_("Se necesitan al menos dos participantes."))
     if len(set(people)) != len(people):
-        raise ValueError("Los participantes deben ser únicos.")
+        raise ValueError(_("Los participantes deben ser únicos."))
     avoided = {frozenset(pair) for pair in avoid}
     forced = dict(force or {})
     check_forced(people, forced, avoided)
@@ -28,11 +29,11 @@ def make_assignments(participants, avoid=(), force=None):
 def check_forced(people, forced, avoided):
     members = set(people)
     if not (set(forced) | set(forced.values())) <= members:
-        raise ValueError("Una regla «debe regalarle a» incluye a alguien que no entra en este sorteo.")
+        raise ValueError(_("Una regla «debe regalarle a» incluye a alguien que no entra en este sorteo."))
     if len(set(forced.values())) != len(forced):
-        raise ValueError("Dos personas no pueden tener que regalarle a la misma persona.")
+        raise ValueError(_("Dos personas no pueden tener que regalarle a la misma persona."))
     if any(giver == receiver or frozenset((giver, receiver)) in avoided for giver, receiver in forced.items()):
-        raise ValueError("Una regla «debe regalarle a» contradice otra regla.")
+        raise ValueError(_("Una regla «debe regalarle a» contradice otra regla."))
 
 
 def forced_chains(people, forced):
@@ -43,7 +44,7 @@ def forced_chains(people, forced):
     loop = [] if chains else whole_loop(people, forced)
     if len(loop) == len(people):
         return [loop]
-    raise ValueError("Las reglas «debe regalarle a» forman un círculo cerrado que deja fuera a otras personas.")
+    raise ValueError(_("Las reglas «debe regalarle a» forman un círculo cerrado que deja fuera a otras personas."))
 
 
 def open_chains(people, forced):

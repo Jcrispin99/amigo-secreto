@@ -7,24 +7,25 @@ from io import BytesIO
 from uuid import uuid4
 from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
+from django.utils.translation import gettext_lazy as _
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 MAX_BYTES = 5 * 1024 * 1024
 MAX_PIXELS = 50_000_000
 MAX_SIDE = 1200
 FORMATS = {"JPEG", "PNG", "WEBP"}
-INVALID = "Sube una imagen JPG, PNG o WebP."
+INVALID = _("Sube una imagen JPG, PNG o WebP.")
 
 
 def normalized_image(upload):
     if upload.size > MAX_BYTES:
-        raise ValidationError("Cada imagen puede pesar como máximo 5 MB.")
+        raise ValidationError(_("Cada imagen puede pesar como máximo 5 MB."))
     try:
         with Image.open(upload) as image:
             if image.format not in FORMATS:
                 raise ValidationError(INVALID)
             if image.width * image.height > MAX_PIXELS:
-                raise ValidationError("La imagen es demasiado grande. Usa una foto de menor resolución.")
+                raise ValidationError(_("La imagen es demasiado grande. Usa una foto de menor resolución."))
             picture = ImageOps.exif_transpose(image).convert("RGBA")
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
         raise ValidationError(INVALID)

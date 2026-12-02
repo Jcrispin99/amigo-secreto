@@ -4,10 +4,11 @@ from math import ceil
 from django.contrib.auth.hashers import check_password, make_password
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _, ngettext
 
 TRIES = 5
 WAITS = [15, 30, 60]
-WRONG = "Los datos no coinciden. Revísalos e inténtalo de nuevo."
+WRONG = _("Los datos no coinciden. Revísalos e inténtalo de nuevo.")
 
 
 class LimitedAttempts(models.Model):
@@ -61,4 +62,5 @@ def count_failure(holder, now):
 
 def too_many(wait):
     minutes = ceil(wait / timedelta(minutes=1))
-    return f"Demasiados intentos. Inténtalo de nuevo en {minutes} minuto{'' if minutes == 1 else 's'}."
+    return ngettext("Demasiados intentos. Inténtalo de nuevo en {minutes} minuto.",
+                    "Demasiados intentos. Inténtalo de nuevo en {minutes} minutos.", minutes).format(minutes=minutes)

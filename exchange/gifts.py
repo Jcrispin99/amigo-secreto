@@ -3,6 +3,7 @@ from django.core.exceptions import ValidationError
 from django.core.files.storage import default_storage
 from django.db import transaction
 from django.db.models import Q
+from django.utils.translation import gettext_lazy as _
 from business.forms import validated
 from business.http import require
 from .forms import GiftForm
@@ -25,16 +26,16 @@ def for_slot(slot, check, value):
     try:
         return check(value)
     except ValidationError as error:
-        raise ValidationError([f"Opción {slot}: {message}" for message in error.messages])
+        raise ValidationError([_("Opción {number}: {problem}").format(number=slot, problem=message) for message in error.messages])
 
 
 def filled_slots(data, files):
     """Validate the three places; blank ones are empty. At least one gift is needed to take part."""
-    require(isinstance(data, list) and len(data) == SLOTS, "Envía las tres casillas de regalo, aunque alguna esté vacía.")
-    require(all(isinstance(gift, dict) for gift in data), "Cada casilla debe incluir los datos de su regalo.")
+    require(isinstance(data, list) and len(data) == SLOTS, _("Envía las tres casillas de regalo, aunque alguna esté vacía."))
+    require(all(isinstance(gift, dict) for gift in data), _("Cada casilla debe incluir los datos de su regalo."))
     gifts = {slot: for_slot(slot, lambda values: validated(GiftForm, values), gift)
              for slot, gift in enumerate(data, 1) if not is_blank(gift) or f"image_{slot}" in files}
-    require(gifts, "Agrega al menos un regalo para participar.")
+    require(gifts, _("Agrega al menos un regalo para participar."))
     return gifts
 
 
@@ -54,7 +55,7 @@ def store_gift(participant, slot, values, image):
 
 
 def save_gifts(participant, data, files):
-    require(not in_draw(participant), "Tu lista quedó fija porque tu amigo secreto ya la está usando.")
+    require(not in_draw(participant), _("Tu lista quedó fija porque tu amigo secreto ya la está usando."))
     gifts = filled_slots(data, files)
     images = {slot: for_slot(slot, normalized_image, files[f"image_{slot}"]) for slot in gifts if f"image_{slot}" in files}
     cleared = participant.gifts.exclude(slot__in=gifts)

@@ -4,6 +4,7 @@ from functools import wraps
 from django.core.exceptions import ObjectDoesNotExist, PermissionDenied, ValidationError
 from django.db import IntegrityError
 from django.http import JsonResponse
+from django.utils.translation import gettext_lazy as _
 
 
 def require(condition, message):
@@ -20,7 +21,7 @@ def refused(message, status=400):
 
 
 def csrf_failure(request, reason=""):
-    return refused("La sesión necesita actualizarse. Recarga la página e inténtalo otra vez.", 403)
+    return refused(_("La sesión necesita actualizarse. Recarga la página e inténtalo otra vez."), 403)
 
 
 class SignedOut(Exception):
@@ -34,7 +35,7 @@ def parse_body(request):
         json.dumps(data, ensure_ascii=False).encode()  # half characters cannot be stored
     except ValueError:
         data = None
-    require(isinstance(data, dict), "La solicitud no es válida.")
+    require(isinstance(data, dict), _("La solicitud no es válida."))
     return data
 
 
@@ -44,13 +45,13 @@ def handle(view, request):
     except ValidationError as error:
         return refused(" ".join(error.messages))
     except SignedOut:
-        return refused("Ingresa para continuar.", 401)
+        return refused(_("Ingresa para continuar."), 401)
     except PermissionDenied as error:
         return refused(str(error), 403)
     except ObjectDoesNotExist:
-        return refused("No se encontró lo que buscas. Actualiza la página.", 404)
+        return refused(_("No se encontró lo que buscas. Actualiza la página."), 404)
     except IntegrityError:
-        return refused("Ese registro ya existe. Actualiza la página.", 409)
+        return refused(_("Ese registro ya existe. Actualiza la página."), 409)
 
 
 def endpoint(method="POST"):
@@ -58,7 +59,7 @@ def endpoint(method="POST"):
         @wraps(view)
         def wrapped(request):
             if request.method != method:
-                return refused("Método no permitido.", 405)
+                return refused(_("Método no permitido."), 405)
             return handle(view, request)
         return wrapped
     return decorate

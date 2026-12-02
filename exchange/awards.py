@@ -3,6 +3,7 @@ from collections import Counter
 from business.http import require
 from django.core.exceptions import PermissionDenied
 from django.db.models import Q
+from django.utils.translation import gettext_lazy as _
 from .models import Category, Nomination, Participant, title_key
 
 MAX_CATEGORIES = 40
@@ -13,18 +14,18 @@ def is_published(event):
 
 
 def require_open(event):
-    require(not is_published(event), "Los resultados ya se publicaron; no se puede cambiar nada.")
+    require(not is_published(event), _("Los resultados ya se publicaron; no se puede cambiar nada."))
 
 
 def require_approved(participant):
     if not participant.approved:
-        raise PermissionDenied("Tu organizador aún debe aprobarte.")
+        raise PermissionDenied(_("Tu organizador aún debe aprobarte."))
 
 
 def add_category(event, title, approved):
     require_open(event)
-    require(not Category.objects.filter(title_key=title_key(title)).exists(), "Esa categoría ya existe o espera la aprobación del organizador.")
-    require(Category.objects.count() < MAX_CATEGORIES, f"Ya hay {MAX_CATEGORIES} categorías. No se pueden agregar más.")
+    require(not Category.objects.filter(title_key=title_key(title)).exists(), _("Esa categoría ya existe o espera la aprobación del organizador."))
+    require(Category.objects.count() < MAX_CATEGORIES, _("Ya hay {number} categorías. No se pueden agregar más.").format(number=MAX_CATEGORIES))
     Category.objects.create(event=event, title=title, approved=approved)
 
 
@@ -51,15 +52,15 @@ def vote(event, participant, category_id, nominee_id):
     require_approved(participant)
     category = Category.objects.get(pk=category_id, approved=True)
     nominee = Participant.objects.get(pk=nominee_id, approved=True)
-    require(nominee.pk != participant.pk, "No puedes votar por ti.")
-    require(not category.nominations.filter(nominator=participant).exists(), "Ya votaste en esta categoría. Tu voto es definitivo.")
+    require(nominee.pk != participant.pk, _("No puedes votar por ti."))
+    require(not category.nominations.filter(nominator=participant).exists(), _("Ya votaste en esta categoría. Tu voto es definitivo."))
     Nomination.objects.create(event=event, category=category, nominator=participant, nominee=nominee)
 
 
 def publish(event):
     """Show the results and close everything. Proposals nobody approved are dropped."""
     require_open(event)
-    require(Category.objects.filter(approved=True).exists(), "Primero debe haber al menos una categoría aprobada.")
+    require(Category.objects.filter(approved=True).exists(), _("Primero debe haber al menos una categoría aprobada."))
     Category.objects.filter(approved=False).delete()
     event.awards = "published"
     event.save(update_fields=["awards"])

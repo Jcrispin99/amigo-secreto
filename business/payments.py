@@ -3,11 +3,12 @@ from dataclasses import dataclass
 from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from .http import require
 from .models import Order
 
 CURRENCY = "PEN"
-UNAVAILABLE = "El pago todavía no está disponible."
+UNAVAILABLE = _("El pago todavía no está disponible.")
 
 
 @dataclass(frozen=True)
@@ -28,7 +29,7 @@ def too_big(people):
 
 
 def plan_for(people):
-    require(not too_big(people), f"Son más de {PLANS[-1].people} personas. Escríbenos para darte un precio.")
+    require(not too_big(people), _("Son más de {people} personas. Escríbenos para darte un precio.").format(people=PLANS[-1].people))
     return next(plan for plan in PLANS if people <= plan.people)
 
 
@@ -58,7 +59,7 @@ def checkout(event, people):
     """Ask to pay. Asking again returns the same pending order while its price holds."""
     require(methods(), UNAVAILABLE)
     plan = quote(event, people)
-    require(plan is not None, "Este evento no tiene pagos pendientes.")
+    require(plan is not None, _("Este evento no tiene pagos pendientes."))
     terms = {"people": plan.people, "amount": amount_due(event, plan), "currency": CURRENCY, "method": methods()[0]}
     pending = Order.objects.select_for_update().filter(event=event, status="pending")
     pending.exclude(**terms).update(status="cancelled")
@@ -72,7 +73,7 @@ def settle(event, reference, approved):
     require(order.method in methods(), UNAVAILABLE)
     if order.status == "paid":
         return order
-    require(order.status == "pending", "Este pago ya no está vigente. Vuelve al panel y empieza otro.")
+    require(order.status == "pending", _("Este pago ya no está vigente. Vuelve al panel y empieza otro."))
     order.status, order.paid_at = ("paid", timezone.now()) if approved else ("rejected", None)
     order.save(update_fields=["status", "paid_at"])
     return order

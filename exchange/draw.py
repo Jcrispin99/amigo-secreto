@@ -1,6 +1,7 @@
 """Rounds of the draw: rules, a private draft and publishing. Published pairs never change."""
 from django.core.exceptions import ValidationError
 from django.db.models import Count, Q
+from django.utils.translation import gettext_lazy as _
 from business.http import require
 from .domain import make_assignments
 from .gifts import SLOTS, in_draw
@@ -22,8 +23,8 @@ def round_rules(ready):
         inside = (rule.giver_id in ready) + (rule.receiver_id in ready)
         waiting = rule.receiver if rule.giver_id in ready else rule.giver
         require(rule.kind == "avoid" or inside != 1,
-                f"{rule.giver.name} debe regalarle a {rule.receiver.name}, pero {waiting.name} aún no puede entrar al sorteo "
-                "(necesita aprobación y sus tres regalos). Espera o quita la regla.")
+                _("{giver} debe regalarle a {receiver}, pero {waiting} aún no puede entrar al sorteo (necesita aprobación y sus tres "
+                  "regalos). Espera o quita la regla.").format(giver=rule.giver.name, receiver=rule.receiver.name, waiting=waiting.name))
         if inside == 2 and rule.kind == "force":
             force[rule.giver_id] = rule.receiver_id
         elif inside == 2:
@@ -38,8 +39,8 @@ def discard_draft():
 def preview(event):
     """Draft the next round following the rules. Nobody but the organizer sees it until it is published."""
     ready = ready_ids()
-    require(len(ready) >= MIN_ROUND, f"Para sortear se necesitan al menos {MIN_ROUND} personas aprobadas, con sus tres regalos y "
-                                     "aún sin amigo secreto. Las parejas anteriores no cambian.")
+    require(len(ready) >= MIN_ROUND, _("Para sortear se necesitan al menos {people} personas aprobadas, con sus tres regalos y aún sin amigo "
+                                       "secreto. Las parejas anteriores no cambian.").format(people=MIN_ROUND))
     avoid, force = round_rules(ready)
     try:
         pairs = make_assignments(sorted(ready), avoid=avoid, force=force)
@@ -51,26 +52,28 @@ def preview(event):
 
 def publish(event):
     pairs = list(DraftPair.objects.values_list("giver_id", "receiver_id"))
-    require(pairs, "Primero previsualiza el sorteo.")
+    require(pairs, _("Primero previsualiza el sorteo."))
     require({giver for giver, _ in pairs} == ready_ids(),
-            "El borrador quedó desactualizado porque cambió quién está listo para sortear. Vuelve a previsualizar.")
+            _("El borrador quedó desactualizado porque cambió quién está listo para sortear. Vuelve a previsualizar."))
     Assignment.objects.bulk_create([Assignment(event=event, giver_id=giver, receiver_id=receiver) for giver, receiver in pairs])
     discard_draft()
 
 
 def require_free_for_force(giver, receiver):
     forced = DrawRule.objects.filter(kind="force")
-    require(not forced.filter(giver=giver).exclude(receiver=receiver).exists(), f"{giver.name} ya tiene a quién regalarle por otra regla.")
-    require(not forced.filter(receiver=receiver).exclude(giver=giver).exists(), f"Otra persona ya debe regalarle a {receiver.name}.")
+    require(not forced.filter(giver=giver).exclude(receiver=receiver).exists(),
+            _("{name} ya tiene a quién regalarle por otra regla.").format(name=giver.name))
+    require(not forced.filter(receiver=receiver).exclude(giver=giver).exists(),
+            _("Otra persona ya debe regalarle a {name}.").format(name=receiver.name))
 
 
 def add_rule(event, kind, giver_id, receiver_id):
     giver, receiver = Participant.objects.get(pk=giver_id), Participant.objects.get(pk=receiver_id)
-    require(giver.pk != receiver.pk, "Elige a dos personas distintas.")
+    require(giver.pk != receiver.pk, _("Elige a dos personas distintas."))
     for person in (giver, receiver):
-        require(not in_draw(person), f"{person.name} ya está en el sorteo; sus parejas no cambian.")
+        require(not in_draw(person), _("{name} ya está en el sorteo; sus parejas no cambian.").format(name=person.name))
     between = DrawRule.objects.filter(Q(giver=giver, receiver=receiver) | Q(giver=receiver, receiver=giver))
-    require(not between.exclude(kind=kind).exists(), "Ya hay una regla contraria entre estas dos personas.")
+    require(not between.exclude(kind=kind).exists(), _("Ya hay una regla contraria entre estas dos personas."))
     if kind == "avoid":
         giver, receiver = sorted((giver, receiver), key=lambda person: person.pk)
     else:

@@ -49,12 +49,9 @@ class Membership(models.Model):
         constraints = [models.UniqueConstraint(fields=["user", "organization"], name="one_membership_per_organization")]
 
 
-CURRENCIES = [
-    ("PEN", "Soles (Perú)"), ("USD", "Dólares (EE. UU.)"), ("EUR", "Euros"), ("ARS", "Pesos (Argentina)"), ("BOB", "Bolivianos"),
-    ("BRL", "Reales (Brasil)"), ("CAD", "Dólares (Canadá)"), ("CLP", "Pesos (Chile)"), ("COP", "Pesos (Colombia)"),
-    ("CRC", "Colones (Costa Rica)"), ("DOP", "Pesos (Rep. Dominicana)"), ("GBP", "Libras (Reino Unido)"), ("GTQ", "Quetzales"),
-    ("HNL", "Lempiras"), ("MXN", "Pesos (México)"), ("NIO", "Córdobas"), ("PYG", "Guaraníes"), ("UYU", "Pesos (Uruguay)"),
-]
+# The browser knows the name of each one in every language.
+CURRENCIES = ["PEN", "USD", "EUR", "ARS", "BOB", "BRL", "CAD", "CLP", "COP", "CRC", "DOP", "GBP", "GTQ", "HNL", "MXN", "NIO", "PYG", "UYU"]
+CURRENCY_CHOICES = [(code, code) for code in CURRENCIES]
 
 
 THEMES = [("christmas", "Navidad"), ("snow", "Nieve"), ("party", "Fiesta"), ("love", "Amor y amistad"), ("night", "Noche")]
@@ -71,7 +68,7 @@ class Event(models.Model):
     invite_code = models.CharField(max_length=40, unique=True, default=new_invite_code, editable=False)
     exchange_date = models.DateField(null=True, blank=True)
     budget = models.DecimalField(max_digits=8, decimal_places=2, default=50)
-    currency = models.CharField(max_length=3, default="PEN", choices=CURRENCIES)
+    currency = models.CharField(max_length=3, default="PEN", choices=CURRENCY_CHOICES)
     theme = models.CharField(max_length=12, default="christmas", choices=THEMES)
     registration = models.CharField(max_length=12, default="open", choices=[("open", "Abierta"), ("closed", "Cerrada")])
     awards = models.CharField(max_length=12, default="nominations", choices=[("nominations", "Nominaciones"), ("published", "Resultados")])
@@ -88,7 +85,7 @@ class Order(models.Model):
     reference = models.CharField(max_length=40, unique=True, default=new_reference, editable=False)
     people = models.PositiveIntegerField()
     amount = models.DecimalField(max_digits=8, decimal_places=2)
-    currency = models.CharField(max_length=3, default="PEN", choices=CURRENCIES)
+    currency = models.CharField(max_length=3, default="PEN", choices=CURRENCY_CHOICES)
     method = models.CharField(max_length=12, choices=[("test", "Pago de prueba")])
     status = models.CharField(max_length=10, default="pending", choices=[
         ("pending", "Pendiente"), ("paid", "Pagado"), ("rejected", "Rechazado"), ("cancelled", "Reemplazado")])

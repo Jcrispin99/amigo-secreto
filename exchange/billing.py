@@ -1,5 +1,6 @@
 """Joins the people of an event with what it costs."""
 from django.conf import settings
+from django.utils.translation import gettext_lazy as _
 from business.http import require
 from business.payments import CURRENCY, amount_due, checkout, free_people, quote, too_big
 from .draw import ready_ids
@@ -12,7 +13,7 @@ def people_to_pay():
 
 def require_paid(event):
     people = people_to_pay()
-    require(quote(event, people) is None, f"Para sortear a {people} personas primero realiza el pago.")
+    require(quote(event, people) is None, _("Para sortear a {people} personas primero realiza el pago.").format(people=people))
 
 
 def start_payment(event):

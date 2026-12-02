@@ -1,0 +1,264 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Los datos no coinciden. Revísalos e inténtalo de nuevo."
+msgstr "The details do not match. Check them and try again."
+
+msgid "Demasiados intentos. Inténtalo de nuevo en {minutes} minuto."
+msgid_plural "Demasiados intentos. Inténtalo de nuevo en {minutes} minutos."
+msgstr[0] "Too many attempts. Try again in {minutes} minute."
+msgstr[1] "Too many attempts. Try again in {minutes} minutes."
+
+msgid "Correo"
+msgstr "Email"
+
+msgid "Contraseña"
+msgstr "Password"
+
+msgid "Negocio"
+msgstr "Business"
+
+msgid "Este correo ya tiene una cuenta. Ingresa con tu contraseña."
+msgstr "This email already has an account. Sign in with your password."
+
+msgid "La sesión necesita actualizarse. Recarga la página e inténtalo otra vez."
+msgstr "Your session needs a refresh. Reload the page and try again."
+
+msgid "La solicitud no es válida."
+msgstr "The request is not valid."
+
+msgid "Ingresa para continuar."
+msgstr "Sign in to continue."
+
+msgid "No se encontró lo que buscas. Actualiza la página."
+msgstr "We could not find that. Refresh the page."
+
+msgid "Ese registro ya existe. Actualiza la página."
+msgstr "That already exists. Refresh the page."
+
+msgid "Método no permitido."
+msgstr "Method not allowed."
+
+msgid "El pago todavía no está disponible."
+msgstr "Payment is not available yet."
+
+msgid "Son más de {people} personas. Escríbenos para darte un precio."
+msgstr "There are more than {people} people. Write to us for a price."
+
+msgid "Este evento no tiene pagos pendientes."
+msgstr "This event has nothing left to pay."
+
+msgid "Este pago ya no está vigente. Vuelve al panel y empieza otro."
+msgstr "This payment is no longer valid. Go back to the panel and start another one."
+
+msgid "Amigo secreto {year}"
+msgstr "Secret friend {year}"
+
+msgid "Primero elige tu clave nueva."
+msgstr "First choose your new PIN."
+
+msgid "Tu cuenta no organiza ningún evento."
+msgstr "Your account does not organize any event."
+
+msgid "Los resultados ya se publicaron; no se puede cambiar nada."
+msgstr "The results are already published; nothing can be changed."
+
+msgid "Tu organizador aún debe aprobarte."
+msgstr "Your organizer still has to approve you."
+
+msgid "Esa categoría ya existe o espera la aprobación del organizador."
+msgstr "That category already exists or is waiting for the organizer's approval."
+
+msgid "Ya hay {number} categorías. No se pueden agregar más."
+msgstr "There are already {number} categories. No more can be added."
+
+msgid "No puedes votar por ti."
+msgstr "You cannot vote for yourself."
+
+msgid "Ya votaste en esta categoría. Tu voto es definitivo."
+msgstr "You already voted in this category. Your vote is final."
+
+msgid "Primero debe haber al menos una categoría aprobada."
+msgstr "First there must be at least one approved category."
+
+msgid "Para sortear a {people} personas primero realiza el pago."
+msgstr "To draw for {people} people, pay first."
+
+msgid "No se encontró un sorteo que cumpla estas reglas. Quita o cambia alguna e inténtalo de nuevo."
+msgstr "No draw follows all these rules. Remove or change one and try again."
+
+msgid "Se necesitan al menos dos participantes."
+msgstr "At least two people are needed."
+
+msgid "Los participantes deben ser únicos."
+msgstr "Each person can appear only once."
+
+msgid "Una regla «debe regalarle a» incluye a alguien que no entra en este sorteo."
+msgstr "A “must give to” rule includes someone who is not in this draw."
+
+msgid "Dos personas no pueden tener que regalarle a la misma persona."
+msgstr "Two people cannot be made to give to the same person."
+
+msgid "Una regla «debe regalarle a» contradice otra regla."
+msgstr "A “must give to” rule goes against another rule."
+
+msgid "Las reglas «debe regalarle a» forman un círculo cerrado que deja fuera a otras personas."
+msgstr "The “must give to” rules form a closed circle that leaves other people out."
+
+msgid "{giver} debe regalarle a {receiver}, pero {waiting} aún no puede entrar al sorteo (necesita aprobación y sus tres regalos). Espera o quita la regla."
+msgstr "{giver} must give to {receiver}, but {waiting} cannot enter the draw yet (approval and three gifts are needed). Wait or remove the rule."
+
+msgid "Para sortear se necesitan al menos {people} personas aprobadas, con sus tres regalos y aún sin amigo secreto. Las parejas anteriores no cambian."
+msgstr "The draw needs at least {people} approved people with three gifts and no secret friend yet. Earlier pairs do not change."
+
+msgid "Primero previsualiza el sorteo."
+msgstr "First preview the draw."
+
+msgid "El borrador quedó desactualizado porque cambió quién está listo para sortear. Vuelve a previsualizar."
+msgstr "The draft is out of date because the people ready for the draw changed. Preview it again."
+
+msgid "{name} ya tiene a quién regalarle por otra regla."
+msgstr "{name} already has someone to give to because of another rule."
+
+msgid "Otra persona ya debe regalarle a {name}."
+msgstr "Someone else must already give to {name}."
+
+msgid "Elige a dos personas distintas."
+msgstr "Choose two different people."
+
+msgid "{name} ya está en el sorteo; sus parejas no cambian."
+msgstr "{name} is already in the draw; those pairs do not change."
+
+msgid "Ya hay una regla contraria entre estas dos personas."
+msgstr "There is already an opposite rule between these two people."
+
+msgid "El enlace de invitación no es válido. Pide uno nuevo al organizador."
+msgstr "The invitation link is not valid. Ask the organizer for a new one."
+
+msgid "Ingresa exactamente {digits} números."
+msgstr "Enter exactly {digits} numbers."
+
+msgid "Usa solo letras, números, punto o guion."
+msgstr "Use only letters, numbers, dots or dashes."
+
+msgid "Enlace"
+msgstr "Link"
+
+msgid "Código"
+msgstr "Code"
+
+msgid "Clave"
+msgstr "PIN"
+
+msgid "Nombres"
+msgstr "First name"
+
+msgid "Apellidos"
+msgstr "Last name"
+
+msgid "Clave actual"
+msgstr "Current PIN"
+
+msgid "Participante"
+msgstr "Participant"
+
+msgid "Regla"
+msgstr "Rule"
+
+msgid "Primera persona"
+msgstr "First person"
+
+msgid "Segunda persona"
+msgstr "Second person"
+
+msgid "Registro"
+msgstr "Record"
+
+msgid "Categoría"
+msgstr "Category"
+
+msgid "Persona"
+msgstr "Person"
+
+msgid "Pago"
+msgstr "Payment"
+
+msgid "Nombre"
+msgstr "Name"
+
+msgid "Fecha"
+msgstr "Date"
+
+msgid "Presupuesto"
+msgstr "Budget"
+
+msgid "Moneda"
+msgstr "Currency"
+
+msgid "Diseño"
+msgstr "Design"
+
+msgid "Imagen"
+msgstr "Image"
+
+msgid "Regalo"
+msgstr "Gift"
+
+msgid "Detalles"
+msgstr "Details"
+
+msgid "Monto"
+msgstr "Amount"
+
+msgid "Usa un enlace http o https."
+msgstr "Use an http or https link."
+
+msgid "Opción {number}: {problem}"
+msgstr "Gift {number}: {problem}"
+
+msgid "Envía las tres casillas de regalo, aunque alguna esté vacía."
+msgstr "Send the three gift boxes, even if one is empty."
+
+msgid "Cada casilla debe incluir los datos de su regalo."
+msgstr "Each box must include the details of its gift."
+
+msgid "Agrega al menos un regalo para participar."
+msgstr "Add at least one gift to take part."
+
+msgid "Tu lista quedó fija porque tu amigo secreto ya la está usando."
+msgstr "Your list is locked because your secret friend is already using it."
+
+msgid "Sube una imagen JPG, PNG o WebP."
+msgstr "Upload a JPG, PNG or WebP image."
+
+msgid "Cada imagen puede pesar como máximo 5 MB."
+msgstr "Each image can be at most 5 MB."
+
+msgid "La imagen es demasiado grande. Usa una foto de menor resolución."
+msgstr "The image is too large. Use a photo with a lower resolution."
+
+msgid "Clave: Es fácil de adivinar. Elige otra."
+msgstr "PIN: It is easy to guess. Choose another one."
+
+msgid "Las inscripciones ya están cerradas."
+msgstr "Registration is already closed."
+
+msgid "Este código ya está inscrito. Entra con tu clave."
+msgstr "This code is already registered. Sign in with your PIN."
+
+msgid "Clave: Elige una distinta de la actual."
+msgstr "PIN: Choose one different from the current one."
+
+msgid "Esta persona ya está en el sorteo; no se puede retirar."
+msgstr "This person is already in the draw and cannot be taken out."
+
+msgid "Solo puedes rechazar inscripciones pendientes. Primero retira la aprobación."
+msgstr "You can only reject pending registrations. First withdraw the approval."
+
+msgid "Esta persona aparece en los resultados de «Los más»; no se puede borrar."
+msgstr "This person appears in the “The most” results and cannot be deleted."
