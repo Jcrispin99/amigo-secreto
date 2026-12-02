@@ -37,8 +37,8 @@ def paid_orders(event):
 def quote(event, people):
     """The plan still to be paid for this many people, or None."""
     plan = plan_for(people)
-    paid = [order.people for order in paid_orders(event)]
-    return None if plan.price == 0 or plan.people <= max(paid, default=0) else plan
+    covered = plan.price == 0 or paid_orders(event).filter(people__gte=plan.people).exists()
+    return None if covered else plan
 
 
 def amount_due(event, plan):

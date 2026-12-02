@@ -82,6 +82,12 @@ class PaymentTests(DrawCase):
         self.assert_refused(self.organize("checkout"), "todavía no está disponible")
         self.assertFalse(self.billing()["test"])
 
+    def test_the_biggest_plan_is_still_offered_to_its_last_person(self):
+        for people in (31, 100):
+            with patch("exchange.billing.people_to_pay", return_value=people):
+                self.assertEqual(self.billing(), {"people": people, "test": True, "too_big": False,
+                                                  "due": {"people": 100, "amount": "99.00", "currency": "PEN"}})
+
     def test_a_group_bigger_than_every_plan_still_opens_the_panel(self):
         with patch("exchange.billing.people_to_pay", return_value=101):
             self.assertEqual(self.billing(), {"people": 101, "test": True, "due": None, "too_big": True})
