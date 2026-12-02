@@ -1,0 +1,65 @@
+"""Platform-wide tables: who pays and who organizes. People taking part live in the exchange app."""
+from secrets import token_urlsafe
+from django.contrib.auth.models import AbstractUser, BaseUserManager
+from django.db import models
+
+
+class UserManager(BaseUserManager):
+    use_in_migrations = True
+
+    def create_user(self, email, password=None, **extra):
+        user = self.model(email=email, **extra)
+        user.set_password(password)
+        user.save(using=self._db)
+        return user
+
+    def create_superuser(self, email, password=None, **extra):
+        return self.create_user(email, password, is_staff=True, is_superuser=True, **extra)
+
+    def get_by_natural_key(self, email):
+        return self.get(email=email.strip().lower())
+
+
+class User(AbstractUser):
+    """An organizer account. is_staff is reserved for the owner of the platform."""
+    username = None
+    email = models.EmailField(unique=True)
+    USERNAME_FIELD = "email"
+    REQUIRED_FIELDS = []
+    objects = UserManager()
+
+    def save(self, *args, **kwargs):
+        self.email = self.email.strip().lower()
+        super().save(*args, **kwargs)
+
+
+class Organization(models.Model):
+    name = models.CharField(max_length=120)
+    slug = models.SlugField(max_length=60, unique=True)
+    tax_id = models.CharField(max_length=11, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    members = models.ManyToManyField(User, through="Membership", related_name="organizations")
+
+
+class Membership(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    organization = models.ForeignKey(Organization, on_delete=models.CASCADE)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "organization"], name="one_membership_per_organization")]
+
+
+def new_invite_code():
+    return token_urlsafe(16)
+
+
+class Event(models.Model):
+    """One celebration of one business. It is the unit that is paid and the unit that is kept apart."""
+    organization = models.ForeignKey(Organization, on_delete=models.PROTECT, related_name="events")
+    name = models.CharField(max_length=100)
+    invite_code = models.CharField(max_length=40, unique=True, default=new_invite_code, editable=False)
+    exchange_date = models.DateField(null=True, blank=True)
+    budget = models.DecimalField(max_digits=8, decimal_places=2, default=50)
+    registration = models.CharField(max_length=12, default="open", choices=[("open", "Abierta"), ("closed", "Cerrada")])
+    awards = models.CharField(max_length=12, default="nominations", choices=[("nominations", "Nominaciones"), ("published", "Resultados")])
+    created_at = models.DateTimeField(auto_now_add=True)
