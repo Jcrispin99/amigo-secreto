@@ -1,6 +1,7 @@
+from django.http import FileResponse
 from business.forms import validated
 from business.http import endpoint, ok, refused
-from . import forms, services
+from . import forms, gifts, services
 from .access import enter, leave, organizer_endpoint, participant_endpoint
 from .presentation import invitation_data, organizer_state, participant_state
 
@@ -31,18 +32,30 @@ def logout(request, data):
     return ok()
 
 
-@participant_endpoint("GET")
+@participant_endpoint("GET", temporary_pin=True)
 def state(request, data, event, participant):
     return ok(participant_state(event, participant))
 
 
-@participant_endpoint()
+@participant_endpoint(temporary_pin=True)
 def change_pin(request, data, event, participant):
     participant, problem = services.change_pin(participant, **validated(forms.ChangePinForm, data))
     if problem:
         return refused(problem)
     enter(request, participant)
     return ok()
+
+
+@participant_endpoint()
+def save_gifts(request, data, event, participant):
+    gifts.save_gifts(participant, data.get("gifts"), request.FILES)
+    return ok()
+
+
+@participant_endpoint("GET")
+def gift_image(request, data, event, participant):
+    image = gifts.visible_image(participant, **validated(forms.ImageForm, data))
+    return FileResponse(image.open(), content_type="image/webp", headers={"Cache-Control": "private, max-age=3600"})
 
 
 @organizer_endpoint("GET")
@@ -53,3 +66,28 @@ def organizer(request, data, event):
 @organizer_endpoint()
 def reset_pin(request, data, event):
     return ok({"pin": services.reset_pin(**validated(forms.ParticipantForm, data))})
+
+
+@organizer_endpoint()
+def approve(request, data, event):
+    services.approve_participant(**validated(forms.ApprovalForm, data))
+    return ok()
+
+
+@organizer_endpoint()
+def reject(request, data, event):
+    services.reject_participant(**validated(forms.ParticipantForm, data))
+    return ok()
+
+
+@organizer_endpoint()
+def settings(request, data, event):
+    services.change_event(event, **validated(forms.SettingsForm, data))
+    return ok()
+
+
+@organizer_endpoint()
+def registration(request, data, event):
+    is_open = validated(forms.RegistrationForm, data)["open"]
+    services.change_event(event, registration="open" if is_open else "closed")
+    return ok()

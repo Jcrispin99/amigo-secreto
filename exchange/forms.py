@@ -2,7 +2,7 @@ from unicodedata import normalize
 from django import forms
 from django.core.exceptions import ValidationError
 from business.forms import NameField, validated
-from business.models import Event
+from business.models import CURRENCIES, Event
 from .pins import DIGITS
 
 BAD_LINK = "El enlace de invitación no es válido. Pide uno nuevo al organizador."
@@ -49,6 +49,39 @@ class ChangePinForm(forms.Form):
 
 class ParticipantForm(forms.Form):
     id = forms.IntegerField(label="Participante", min_value=1)
+
+
+class ApprovalForm(ParticipantForm):
+    approved = forms.BooleanField(required=False)
+
+
+class RegistrationForm(forms.Form):
+    open = forms.BooleanField(required=False)
+
+
+class SettingsForm(forms.Form):
+    name = NameField(label="Nombre", max_length=100)
+    exchange_date = forms.DateField(label="Fecha", required=False)
+    budget = forms.DecimalField(label="Presupuesto", max_digits=8, decimal_places=2, min_value=0)
+    currency = forms.ChoiceField(label="Moneda", choices=CURRENCIES)
+
+
+class ImageForm(forms.Form):
+    name = forms.RegexField(r"\A[0-9a-f]{32}\.webp\Z", label="Imagen")
+
+
+class GiftForm(forms.Form):
+    title = forms.CharField(label="Regalo", max_length=100)
+    description = forms.CharField(label="Detalles", max_length=300, required=False)
+    url = forms.URLField(label="Enlace", max_length=1000, required=False, assume_scheme="https")
+    price = forms.DecimalField(label="Monto", max_digits=8, decimal_places=2, min_value=0, required=False)
+    remove_image = forms.BooleanField(required=False)
+
+    def clean_url(self):
+        url = self.cleaned_data["url"]
+        if url and not url.startswith(("https://", "http://")):
+            raise ValidationError("Usa un enlace http o https.")
+        return url
 
 
 def invited(form_type, data):

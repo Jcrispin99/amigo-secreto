@@ -27,7 +27,8 @@ class SignedOut(Exception):
     """The request needs someone who has entered."""
 
 
-def parse_body(body):
+def parse_body(request):
+    body = request.POST.get("payload") if request.content_type == "multipart/form-data" else request.body
     try:
         data = json.loads(body or b"{}")
         json.dumps(data, ensure_ascii=False).encode()  # half characters cannot be stored
@@ -39,7 +40,7 @@ def parse_body(body):
 
 def handle(view, request):
     try:
-        return view(request, parse_body(request.body) if request.method == "POST" else request.GET.dict())
+        return view(request, parse_body(request) if request.method == "POST" else request.GET.dict())
     except ValidationError as error:
         return refused(" ".join(error.messages))
     except SignedOut:

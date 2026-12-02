@@ -2,9 +2,7 @@ from django.test import Client
 from business.models import Event
 from exchange.models import Participant
 from exchange.scope import event_scope
-from exchange.tests.api import PIN, EventCase
-
-NEW_PIN = "739158"
+from exchange.tests.api import NEW_PIN, PIN, EventCase
 
 
 class InvitationTests(EventCase):
@@ -30,8 +28,9 @@ class RegisterTests(EventCase):
         ana = self.joined(first_name="  Ana   María ")
         self.assertEqual((ana.name, ana.approved), ("Ana María Soto", False))
         self.assertEqual(self.me().json(), {
-            "event": {"name": self.event.name, "business": "Panadería Sol", "date": None, "budget": "50.00", "registration": "open"},
-            "me": {"name": "Ana María Soto", "approved": False, "must_change_pin": False}})
+            "event": {"name": self.event.name, "business": "Panadería Sol", "date": None, "budget": "50.00", "currency": "PEN", "registration": "open"},
+            "me": {"id": ana.pk, "name": "Ana María Soto", "approved": False, "must_change_pin": False},
+            "invite": self.event.invite_code, "gifts": [], "recipient": None, "participants": []})
 
     def test_the_pin_is_never_stored_as_written(self):
         self.assertNotIn(PIN, self.joined().pin)

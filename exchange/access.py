@@ -28,7 +28,14 @@ def signed_in(saved):
     return participant
 
 
-def participant_endpoint(method="POST"):
+def locked(event, method):
+    """Changes to one event happen one at a time. NO KEY lets people keep joining meanwhile."""
+    if method != "POST":
+        return event
+    return Event.objects.select_related("organization").select_for_update(no_key=True, of=("self",)).get(pk=event.pk)
+
+
+def participant_endpoint(method="POST", temporary_pin=False):
     """The view runs with the event of the signed-in participant open."""
     def decorate(view):
         @wraps(view)
@@ -38,7 +45,11 @@ def participant_endpoint(method="POST"):
                 raise SignedOut
             event = Event.objects.select_related("organization").get(pk=saved["event"])
             with event_scope(event):
-                return view(request, data, event, signed_in(saved))
+                event = locked(event, method)
+                participant = signed_in(saved)
+                if participant.pin_temporary and not temporary_pin:
+                    raise PermissionDenied("Primero elige tu clave nueva.")
+                return view(request, data, event, participant)
         return endpoint(method)(scoped)
     return decorate
 
@@ -59,6 +70,6 @@ def organizer_endpoint(method="POST"):
         def scoped(request, data):
             event = organized_event(request.user)
             with event_scope(event):
-                return view(request, data, event)
+                return view(request, data, locked(event, method))
         return endpoint(method)(scoped)
     return decorate

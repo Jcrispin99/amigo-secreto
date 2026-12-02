@@ -2,9 +2,7 @@ from django.contrib.auth import get_user_model
 from django.test import Client
 from business.models import Event, Membership, Organization
 from business.tests.api import PASSWORD
-from exchange.tests.api import EventCase
-
-NEW_PIN = "739158"
+from exchange.tests.api import NEW_PIN, EventCase
 
 
 class OrganizerCase(EventCase):
@@ -27,11 +25,12 @@ class OrganizerCase(EventCase):
 class StateTests(OrganizerCase):
     def test_the_organizer_sees_the_event_its_link_and_who_joined(self):
         luis = self.joined(Client(), code="EMP-002", first_name="Luis")
-        self.assertEqual(self.state().json(), {
-            "event": {"name": self.event.name, "business": "Panadería Sol", "date": None, "budget": "50.00", "registration": "open"},
-            "invite": self.event.invite_code,
-            "roster": [{"id": self.ana.pk, "name": "Ana Soto", "code": "EMP-001", "approved": False},
-                       {"id": luis.pk, "name": "Luis Soto", "code": "EMP-002", "approved": False}]})
+        state = self.state().json()
+        self.assertEqual(state["event"], {"name": self.event.name, "business": "Panadería Sol", "date": None, "budget": "50.00",
+                                          "currency": "PEN", "registration": "open"})
+        self.assertEqual(state["invite"], self.event.invite_code)
+        self.assertEqual([(p["id"], p["name"], p["code"], p["approved"]) for p in state["roster"]],
+                         [(self.ana.pk, "Ana Soto", "EMP-001", False), (luis.pk, "Luis Soto", "EMP-002", False)])
 
     def test_each_organizer_sees_only_their_own_event(self):
         other = Client()

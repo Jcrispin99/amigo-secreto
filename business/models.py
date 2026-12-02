@@ -49,6 +49,14 @@ class Membership(models.Model):
         constraints = [models.UniqueConstraint(fields=["user", "organization"], name="one_membership_per_organization")]
 
 
+CURRENCIES = [
+    ("PEN", "Soles (Perú)"), ("USD", "Dólares (EE. UU.)"), ("EUR", "Euros"), ("ARS", "Pesos (Argentina)"), ("BOB", "Bolivianos"),
+    ("BRL", "Reales (Brasil)"), ("CAD", "Dólares (Canadá)"), ("CLP", "Pesos (Chile)"), ("COP", "Pesos (Colombia)"),
+    ("CRC", "Colones (Costa Rica)"), ("DOP", "Pesos (Rep. Dominicana)"), ("GBP", "Libras (Reino Unido)"), ("GTQ", "Quetzales"),
+    ("HNL", "Lempiras"), ("MXN", "Pesos (México)"), ("NIO", "Córdobas"), ("PYG", "Guaraníes"), ("UYU", "Pesos (Uruguay)"),
+]
+
+
 def new_invite_code():
     return token_urlsafe(16)
 
@@ -60,6 +68,7 @@ class Event(models.Model):
     invite_code = models.CharField(max_length=40, unique=True, default=new_invite_code, editable=False)
     exchange_date = models.DateField(null=True, blank=True)
     budget = models.DecimalField(max_digits=8, decimal_places=2, default=50)
+    currency = models.CharField(max_length=3, default="PEN", choices=CURRENCIES)
     registration = models.CharField(max_length=12, default="open", choices=[("open", "Abierta"), ("closed", "Cerrada")])
     awards = models.CharField(max_length=12, default="nominations", choices=[("nominations", "Nominaciones"), ("published", "Resultados")])
     created_at = models.DateTimeField(auto_now_add=True)

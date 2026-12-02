@@ -1,24 +1,55 @@
-from .models import Participant
+from urllib.parse import urlencode
+from django.db.models import Count, Exists, OuterRef
+from business.models import CURRENCIES
+from .gifts import FOLDER
+from .models import Assignment, Participant
 
 
 def event_data(event):
-    return {"name": event.name, "business": event.organization.name, "date": event.exchange_date,
-            "budget": str(event.budget), "registration": event.registration}
+    return {"name": event.name, "business": event.organization.name, "date": event.exchange_date, "budget": str(event.budget),
+            "currency": event.currency, "registration": event.registration}
 
 
 def invitation_data(event):
     return {"business": event.organization.name, "event": event.name, "registration": event.registration}
 
 
+def person(participant):
+    return {"id": participant.pk, "name": participant.name}
+
+
+def image_url(image):
+    return "/api/participant/gift-image?" + urlencode({"name": image.name.removeprefix(FOLDER)}) if image else None
+
+
+def gift_list(participant):
+    return [{"slot": gift.slot, "title": gift.title, "description": gift.description, "url": gift.url, "price": gift.price,
+             "image": image_url(gift.image)} for gift in participant.gifts.all()]
+
+
+def recipient_data(participant):
+    assignment = Assignment.objects.filter(giver=participant).select_related("receiver").first()
+    return assignment and {**person(assignment.receiver), "gifts": gift_list(assignment.receiver)}
+
+
+def colleagues(participant):
+    """Whoever has the link can register, so names are shown only after approval."""
+    if not participant.approved:
+        return []
+    return [{**person(other), "approved": other.approved} for other in Participant.objects.order_by("pk")]
+
+
 def participant_state(event, participant):
-    return {"event": event_data(event),
-            "me": {"name": participant.name, "approved": participant.approved, "must_change_pin": participant.pin_temporary}}
+    return {"event": event_data(event), "invite": event.invite_code,
+            "me": {**person(participant), "approved": participant.approved, "must_change_pin": participant.pin_temporary},
+            "gifts": gift_list(participant), "recipient": recipient_data(participant), "participants": colleagues(participant)}
 
 
 def roster_data():
-    return [{"id": person.pk, "name": person.name, "code": person.code, "approved": person.approved}
-            for person in Participant.objects.order_by("pk")]
+    drawn = Exists(Assignment.objects.filter(giver=OuterRef("pk")))
+    people = Participant.objects.annotate(gift_count=Count("gifts"), drawn=drawn).order_by("pk")
+    return [{**person(p), "code": p.code, "approved": p.approved, "gift_count": p.gift_count, "drawn": p.drawn} for p in people]
 
 
 def organizer_state(event):
-    return {"event": event_data(event), "invite": event.invite_code, "roster": roster_data()}
+    return {"event": event_data(event), "invite": event.invite_code, "currencies": CURRENCIES, "roster": roster_data()}
