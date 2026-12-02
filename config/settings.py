@@ -27,6 +27,8 @@ DATABASES = {"default": {
     "PORT": os.getenv("POSTGRES_PORT", "55432"),
 }}
 AUTH_USER_MODEL = "business.User"
+AUTH_PASSWORD_VALIDATORS = [{"NAME": f"django.contrib.auth.password_validation.{name}"} for name in (
+    "UserAttributeSimilarityValidator", "MinimumLengthValidator", "CommonPasswordValidator", "NumericPasswordValidator")]
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LANGUAGE_CODE = "es-pe"
 TIME_ZONE = "America/Lima"
@@ -41,6 +43,7 @@ SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
+CSRF_FAILURE_VIEW = "business.http.csrf_failure"
 X_FRAME_OPTIONS = "DENY"
 SECURE_SSL_REDIRECT = not DEBUG
 if os.getenv("DJANGO_TRUST_X_FORWARDED_PROTO") == "1":
