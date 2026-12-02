@@ -2,6 +2,7 @@
 from secrets import token_urlsafe
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.db import models
+from .attempts import LimitedAttempts
 
 
 class UserManager(BaseUserManager):
@@ -20,7 +21,7 @@ class UserManager(BaseUserManager):
         return self.get(email=email.strip().lower())
 
 
-class User(AbstractUser):
+class User(AbstractUser, LimitedAttempts):
     """An organizer account. is_staff is reserved for the owner of the platform."""
     username = None
     email = models.EmailField(unique=True)
