@@ -3,9 +3,19 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import SimpleTestCase, TestCase, override_settings
 from business.models import Event, Order, Organization
-from business.payments import PLANS, checkout, plan_for, quote, settle
+from business.tests.api import THREE_PLANS
+from business.payments import PLANS, Plan, checkout, free_people, plan_for, quote, settle
 
 
+class PriceTests(SimpleTestCase):
+    """What is offered today: free as a way to be known, and one cheap Pro plan."""
+
+    def test_teams_of_up_to_twenty_are_free_and_pro_reaches_a_hundred(self):
+        self.assertEqual(PLANS, [Plan(20, 0), Plan(100, 19)])
+        self.assertEqual(free_people(), 20)
+
+
+@THREE_PLANS
 class PlanTests(SimpleTestCase):
     def test_the_smallest_plan_that_fits_is_chosen(self):
         chosen = {people: plan_for(people).people for people in (1, 5, 6, 30, 31, 100)}
@@ -15,11 +25,8 @@ class PlanTests(SimpleTestCase):
         with self.assertRaisesMessage(ValidationError, "más de 100 personas"):
             plan_for(101)
 
-    def test_only_the_smallest_plan_is_free_and_prices_grow(self):
-        prices = [plan.price for plan in PLANS]
-        self.assertEqual((prices[0], prices), (0, sorted(set(prices))))
 
-
+@THREE_PLANS
 @override_settings(TEST_PAYMENTS=True)
 class OrderTests(TestCase):
     def setUp(self):

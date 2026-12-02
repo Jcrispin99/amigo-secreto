@@ -3,11 +3,12 @@ from django.middleware.csrf import get_token
 from . import services
 from .forms import LoginForm, RegisterForm, validated
 from .http import endpoint, ok
+from .payments import free_people
 
 
 @endpoint("GET")
 def session(request, data):
-    return ok({"csrfToken": get_token(request)})
+    return ok({"csrfToken": get_token(request), "free_people": free_people()})
 
 
 @endpoint()

@@ -15,6 +15,9 @@ class HttpTests(ApiCase):
         response = browser.post("/api/organizer/register", json.dumps(BUSINESS), content_type="application/json", headers={"X-CSRFToken": token})
         self.assertEqual(response.status_code, 201)
 
+    def test_the_page_knows_how_many_people_are_free(self):
+        self.assertEqual(self.get("session").json()["free_people"], 20)
+
     def test_broken_bodies_are_refused(self):
         for body in (b"{", b"\xff", b"[1]", b'"x"', b'{"business": "\\ud800"}'):
             with self.subTest(body):

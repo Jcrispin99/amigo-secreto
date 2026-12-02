@@ -13,26 +13,29 @@ PEOPLE = [("Ana", ["Libro de cuentos", "Taza", "Agenda"]), ("Luis", ["Audífonos
 
 
 class Command(BaseCommand):
-    help = "Agrega ocho personas inventadas, aprobadas y con sus tres regalos, al evento más nuevo de un organizador."
+    help = "Agrega personas inventadas, aprobadas y con sus tres regalos, al evento más nuevo de un organizador."
 
     def add_arguments(self, parser):
         parser.add_argument("email", help="Correo del organizador")
+        parser.add_argument("people", nargs="?", type=int, default=len(PEOPLE), help="Cuántas personas; 8 si no se indica")
 
-    def handle(self, email, **options):
+    def handle(self, email, people, **options):
         if not settings.DEBUG:
             raise CommandError("Este comando solo funciona en pruebas.")
         event = Event.objects.filter(organization__members__email=email.lower()).order_by("-pk").first()
         if event is None:
             raise CommandError("No hay un negocio con ese correo.")
         with event_scope(event):
-            for number, (name, gifts) in enumerate(PEOPLE, 1):
-                self.add(event, f"DEMO-{number}", name, gifts)
+            for index in range(people):
+                group, position = divmod(index, len(PEOPLE))
+                name, gifts = PEOPLE[position]
+                self.add(event, f"DEMO-{index + 1}", name, f"Demo {group + 1}", gifts)
 
-    def add(self, event, code, name, gifts):
+    def add(self, event, code, name, last_name, gifts):
         if Participant.objects.filter(code=code).exists():
             return
-        participant = Participant(event=event, code=code, first_name=name, last_name="Demo", approved=True)
+        participant = Participant(event=event, code=code, first_name=name, last_name=last_name, approved=True)
         participant.set_pin(PIN)
         Gift.objects.bulk_create([Gift(event=event, participant=participant, slot=slot, title=title, price=20 + slot)
                                   for slot, title in zip(range(1, SLOTS + 1), gifts, strict=True)])
-        self.stdout.write(f"{code} · {name} Demo · clave {PIN}")
+        self.stdout.write(f"{code} · {name} {last_name} · clave {PIN}")

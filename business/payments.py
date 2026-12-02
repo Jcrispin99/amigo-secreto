@@ -16,13 +16,20 @@ class Plan:
     price: int
 
 
-PLANS = [Plan(5, 0), Plan(30, 49), Plan(100, 99)]
+PLANS = [Plan(20, 0), Plan(100, 19)]  # free so teams get to know Ikoodev; Pro for the big ones
+
+
+def free_people():
+    return PLANS[0].people
+
+
+def too_big(people):
+    return people > PLANS[-1].people
 
 
 def plan_for(people):
-    plan = next((plan for plan in PLANS if people <= plan.people), None)
-    require(plan is not None, f"Son más de {PLANS[-1].people} personas. Escríbenos para darte un precio.")
-    return plan
+    require(not too_big(people), f"Son más de {PLANS[-1].people} personas. Escríbenos para darte un precio.")
+    return next(plan for plan in PLANS if people <= plan.people)
 
 
 def methods():

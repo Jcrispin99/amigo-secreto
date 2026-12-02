@@ -1,9 +1,11 @@
 from unittest.mock import patch
 from django.test import Client, override_settings
 from business.models import Order
+from business.tests.api import THREE_PLANS
 from exchange.tests.test_draw_api import DrawCase
 
 
+@THREE_PLANS
 class PaymentTests(DrawCase):
     """Six people need the paid plan."""
 
@@ -32,9 +34,9 @@ class PaymentTests(DrawCase):
         self.assert_ok(self.publish())
 
     def test_the_organizer_sees_what_is_owed_until_it_is_paid(self):
-        self.assertEqual(self.billing(), {"people": 6, "test": True, "due": {"people": 30, "amount": "49.00", "currency": "PEN"}, "too_big": False})
+        self.assertEqual(self.billing(), {"people": 6, "free": 5, "test": True, "due": {"people": 30, "amount": "49.00", "currency": "PEN"}, "too_big": False})
         self.settle(self.reference())
-        self.assertEqual(self.billing(), {"people": 6, "test": True, "due": None, "too_big": False})
+        self.assertEqual(self.billing(), {"people": 6, "free": 5, "test": True, "due": None, "too_big": False})
 
     def test_the_payment_page_shows_the_order(self):
         reference = self.reference()
@@ -85,10 +87,20 @@ class PaymentTests(DrawCase):
     def test_the_biggest_plan_is_still_offered_to_its_last_person(self):
         for people in (31, 100):
             with patch("exchange.billing.people_to_pay", return_value=people):
-                self.assertEqual(self.billing(), {"people": people, "test": True, "too_big": False,
+                self.assertEqual(self.billing(), {"people": people, "free": 5, "test": True, "too_big": False,
                                                   "due": {"people": 100, "amount": "99.00", "currency": "PEN"}})
 
     def test_a_group_bigger_than_every_plan_still_opens_the_panel(self):
         with patch("exchange.billing.people_to_pay", return_value=101):
-            self.assertEqual(self.billing(), {"people": 101, "test": True, "due": None, "too_big": True})
+            self.assertEqual(self.billing(), {"people": 101, "free": 5, "test": True, "due": None, "too_big": True})
             self.assert_refused(self.preview(), "más de 100 personas")
+
+
+class FreeTests(DrawCase):
+    def test_a_small_team_draws_without_paying(self):
+        for number in range(16):
+            self.ready(f"P{number}")
+        self.assertEqual(self.state()["billing"], {"people": 20, "free": 20, "test": True, "due": None, "too_big": False})
+        self.assert_ok(self.preview())
+        self.ready("P16")
+        self.assert_refused(self.preview(), "Para sortear a 21 personas primero realiza el pago")

@@ -123,8 +123,6 @@ class SecondRoundTests(DrawCase):
         self.publish()
         first = self.published()
         late = {self.ready(name)[0].pk for name in ("maria", "jose", "rosa", "juan")}
-        reference = self.assert_ok(self.organize("checkout"))["url"].removeprefix("/pago/")
-        self.assert_ok(self.organize("test-payment", {"reference": reference, "approved": True}))
         self.assert_ok(self.preview())
         self.assertEqual(set(self.draft()), late)
         self.assert_ok(self.publish())

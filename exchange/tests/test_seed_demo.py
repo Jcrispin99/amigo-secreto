@@ -25,6 +25,12 @@ class SeedDemoTests(EventCase):
         self.assertEqual(roster["billing"]["people"], 8)
         self.assert_ok(self.enter(code="demo-1", pin="482913"))
 
+    def test_it_can_add_a_team_too_big_for_the_free_plan(self):
+        output = self.seed("duena@example.com", "25")
+        self.assertIn("DEMO-25 · Ana Demo 4", output)
+        self.assertEqual(self.people(), (25, 75))
+        self.assertIsNotNone(self.get("organizer/state", self.organizer).json()["billing"]["due"])
+
     def test_it_can_be_repeated(self):
         self.seed("duena@example.com")
         self.seed("duena@example.com")

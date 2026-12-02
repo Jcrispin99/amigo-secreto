@@ -1,8 +1,11 @@
 import json
+from unittest.mock import patch
 from django.test import TestCase, override_settings
 from business.models import Event
+from business.payments import Plan
 
 PASSWORD = "Nieve!Feliz2026"
+THREE_PLANS = patch("business.payments.PLANS", [Plan(5, 0), Plan(30, 49), Plan(100, 99)])
 BUSINESS = {"business": "Panadería Sol", "email": "duena@example.com", "password": PASSWORD}
 
 
