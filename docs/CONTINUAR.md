@@ -24,7 +24,7 @@ Nace de una app ya terminada para un solo negocio: `../ikoo-navideño`, commit `
 |---|---|---|
 | Qué se paga exactamente | Ver el borrador **y** publicar | Si ver las parejas fuera gratis, podrían copiarlas y no pagar |
 | Forma de pago real | Por definir. Yape solo sirve en Perú | Primero se prueba con el pago de prueba |
-| Idiomas para empezar | Español, inglés y portugués | Cubren casi toda América |
+| Idiomas para empezar | Español, inglés, portugués, francés, italiano y alemán | Cubren América y buena parte de Europa y África |
 | Quién aprueba las categorías | El organizador, antes de que se vean | Evita categorías ofensivas |
 | Los votos | Se ve cuántos hay; los nombres, solo al publicar | Nadie sabe quién votó por quién |
 | Personas por ronda | 4 como mínimo | Con 2 o 3 se deduce quién regala |
@@ -72,7 +72,9 @@ Nace de una app ya terminada para un solo negocio: `../ikoo-navideño`, commit `
 - La bandera de arriba abre «País» e «Idioma». Cambiar el país cambia también el idioma. La elección se guarda en ese navegador como `es-PE`.
 - El país también decide cómo se escriben montos y fechas.
 - Paquetes: `i18next` y `react-i18next` (textos), `countries-list`, `countries-and-timezones` y `country-flag-icons`. Ninguno trae traducciones: las nuestras siguen en `locales/` y solo se descarga la que se usa.
-- Para agregar un idioma: `LANGUAGES` en `i18n.js`, su archivo en `frontend/src/locales/` y su `django.po`.
+- Cada texto es una variable y cada idioma es un archivo con su valor: `frontend/src/locales/fr.json`. Al elegir un idioma se carga su archivo y la página cambia.
+- Para agregar un idioma: `LANGUAGES` en `i18n.js` y en `settings.py`, su archivo en `frontend/src/locales/` y su `django.po`. Las pruebas dicen qué texto falta.
+- Se investigó y se descartó: traductor de Chrome (no funciona en celulares) y traductores por internet (verían nombres y deseos, o cobran).
 - Las pruebas fallan si un texto nuevo no está marcado o traducido.
 - Al cambiar un texto del servidor: editar `locale/*/LC_MESSAGES/django.po` y ejecutar `manage.py compilemessages -i .venv` (necesita gettext).
 
@@ -93,7 +95,7 @@ Nace de una app ya terminada para un solo negocio: `../ikoo-navideño`, commit `
 - `change-pin` devuelve el error en vez de lanzarlo. Si lo lanzara, se perdería la cuenta del fallo.
 
 ## Qué sigue, en orden
-0. **Elegir el diseño.** Hay cinco propuestas para la pantalla del trabajador y una para que el organizador elija cómo se presenta: https://claude.ai/artifact/18MKwuJnTD2MAxUAHiZvGY (privado). Cuando el dueño elija, se construyen y reemplazan a los diseños de hoy.
+0. **Construir los cinco diseños.** El dueño aprobó los cinco: https://claude.ai/artifact/18MKwuJnTD2MAxUAHiZvGY (privado). Antes de construir, leer el lienzo otra vez: puede haberlo editado. El organizador elige diseño, sorpresa o directo, y su mensaje.
 1. **Probar.** El dueño lo prueba en su computadora y dice qué cambiar.
 2. **Confirmar** el mínimo de 4 personas por ronda, y revisar las traducciones con alguien que hable cada idioma.
 3. **Servidor de prueba** en secretfriend.ikoodev.com, con el pago de prueba. Preguntar antes. HTTPS, imágenes fuera de la carpeta pública, copias fuera del servidor, límite de registros por minuto en Nginx. Comprobar que el usuario de la base no sea superusuario ni tenga BYPASSRLS.
@@ -169,3 +171,8 @@ Nace de una app ya terminada para un solo negocio: `../ikoo-navideño`, commit `
 - Calidad: 217 pruebas del servidor, 236 de las pantallas y 7 recorridos en Chrome. Uno abre la página con reloj de São Paulo y navegador en inglés: sale en portugués.
 - Se pusieron 39 errores a propósito. Los que no se vieron al inicio se cubrieron con pruebas o eran ajustes que sobraban, y se quitaron.
 - La página pesa 36 KB más al descargarse, por las listas de países y los paquetes.
+
+### 2026-12-02 · Seis idiomas y sin imágenes
+- El dueño aprobó los cinco diseños y pidió más idiomas. Se agregaron francés, italiano y alemán: 271 textos de pantalla y 83 mensajes del servidor cada uno. Falta que los revise alguien que los hable.
+- El dueño no quiere imágenes: se borraron las capturas y las pruebas de Chrome ya no las crean.
+- Calidad: 217 pruebas del servidor, 248 de las pantallas y 8 recorridos en Chrome. Uno abre todas las pestañas del celular en los seis idiomas y falla si un texto se corta. De 6 errores puestos a propósito, 2 no se vieron al inicio: se mejoraron esas pruebas.
