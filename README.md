@@ -18,6 +18,8 @@ Para no inscribir a muchas personas a mano, con el negocio ya registrado y en **
 
 Agrega ocho personas inventadas (`DEMO-1` a `DEMO-8`, clave `482913`), aprobadas y con sus regalos. Para probar el plan Pro, agrega 25: escribe `25` al final del comando.
 
+Está en español, inglés y portugués, con cinco diseños que se eligen en **Evento**.
+
 El pago de prueba no cobra. Solo está activo en pruebas; en el sitio real hay que pedirlo con `DJANGO_TEST_PAYMENTS=1`.
 
 ## Comprobaciones

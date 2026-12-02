@@ -14,14 +14,19 @@ Nace de una app ya terminada para un solo negocio: `../ikoo-navideño`, commit `
 4. Es para **cualquier país**: no se pide DNI. Cada persona entra con un **código** (el de trabajador o uno inventado) y una **clave** de 6 números.
 5. El sitio será **secretfriend.ikoodev.com**. Todavía no está publicado.
 6. **Gratis como gancho**: la app promociona a **Ikoodev** (ikoodev.com). Solo los grupos grandes pagan un plan **Pro** barato.
-7. El pago real se construye después. Por ahora hay un **pago de prueba**, porque primero se quiere probar.
+7. El plan gratis es hasta 20 personas. Pro hasta 100 por S/ 19. Más de 100: escribir a Ikoodev.
+8. **Idiomas** y un **selector de diseños**.
+9. El trabajador ve **dos pantallas**: una tarjeta con su amigo secreto y sus regalos, y «Los más» (proponer y votar, un voto por categoría).
+10. El pago real se construye después. Por ahora hay un **pago de prueba**, porque primero se quiere probar.
 
 ## Propuesto, falta confirmar
 | Tema | Propuesta | Motivo |
 |---|---|---|
 | Qué se paga exactamente | Ver el borrador **y** publicar | Si ver las parejas fuera gratis, podrían copiarlas y no pagar |
 | Forma de pago real | Por definir. Yape solo sirve en Perú | Primero se prueba con el pago de prueba |
-| Precio | Gratis hasta 20 personas. Pro hasta 100 por S/ 19. Más de 100: escribir a Ikoodev | El dueño pidió gratis con límite y Pro barato; los números los propuso Claude |
+| Idiomas para empezar | Español, inglés y portugués | Cubren casi toda América |
+| Quién aprueba las categorías | El organizador, antes de que se vean | Evita categorías ofensivas |
+| Los votos | Se ve cuántos hay; los nombres, solo al publicar | Nadie sabe quién votó por quién |
 | Personas por ronda | 4 como mínimo | Con 2 o 3 se deduce quién regala |
 | Servidor | Por definir | El servidor actual es compartido y tiene poco espacio |
 
@@ -46,14 +51,31 @@ Nace de una app ya terminada para un solo negocio: `../ikoo-navideño`, commit `
 - La pasarela real llamará a `payments.settle`, igual que la página de prueba.
 
 ### Promoción de Ikoodev
-- Pie de todas las pantallas, tarjeta en el panel del organizador y tarjeta después de conocer al amigo secreto.
+- Pie de todas las pantallas y tarjeta en el panel del organizador. El trabajador solo ve el pie, para que su pantalla quede con una sola tarjeta.
 - Cada enlace dice desde dónde se hizo clic (`utm_medium`). No envía datos del evento ni de la persona.
 - El texto «Desarrollo de software a medida» viene de ikoodev.com. El 2026-12-02 esa página casi no mostraba texto ni contacto a un lector automático.
+
+### «Los más»
+- `exchange/awards.py`. Un trabajador aprobado propone; el organizador aprueba, agrega, quita y publica. Máximo 40 categorías.
+- Un voto definitivo por persona y categoría. Nadie vota por sí mismo. Puede haber empate.
+- Ni el organizador ve quién votó por quién. Los nombres aparecen al publicar, y ya no cambia nada.
+- Retirar la aprobación borra los votos dados y recibidos, si aún no se publicó. Quien sale en los resultados no se puede borrar.
+
+### Diseños
+- Navidad, Nieve, Fiesta, Amor y amistad, Noche. Los elige el organizador en «Evento» y los ve todo su equipo.
+- Los colores están solo en los bloques `[data-theme]` de `styles.css`. Para agregar uno: `THEMES` en `business/models.py`, `THEMES` en `themes.js`, su nombre en `Organizer.jsx` y su bloque.
+- Una prueba exige que cada diseño tenga todos los colores y que el texto se lea bien.
+
+### Idiomas
+- El texto se escribe en español en el código. Pantallas: `t("…")` y `frontend/src/locales/`. Servidor: `_("…")` y `locale/`.
+- Se usa el idioma del navegador; si no se conoce, español. Cada persona puede cambiarlo.
+- Las pruebas fallan si un texto nuevo no está marcado o traducido.
+- Al cambiar un texto del servidor: editar `locale/*/LC_MESSAGES/django.po` y ejecutar `manage.py compilemessages -i .venv` (necesita gettext).
 
 ### Otras decisiones
 - Los cambios de un evento se hacen de uno en uno (`access.locked`), sin impedir que la gente se inscriba.
 - Las imágenes son privadas: solo las abren su dueño y quien le regala. No hay `/media/`.
-- Los nombres del equipo se muestran solo a personas aprobadas, porque cualquiera con el enlace puede inscribirse.
+- Los nombres del equipo se muestran solo a personas aprobadas (para votar), porque cualquiera con el enlace puede inscribirse.
 - Después de publicar, el organizador ya no ve las parejas. Antes sí, en el borrador.
 
 ### Cómo funciona la entrada
@@ -68,17 +90,15 @@ Nace de una app ya terminada para un solo negocio: `../ikoo-navideño`, commit `
 
 ## Qué sigue, en orden
 1. **Probar.** El dueño lo prueba en su computadora y dice qué cambiar.
-2. **Confirmar** los números del plan gratis y Pro, y el mínimo de 4 personas.
+2. **Confirmar** el mínimo de 4 personas por ronda, y revisar las traducciones con alguien que hable cada idioma.
 3. **Servidor de prueba** en secretfriend.ikoodev.com, con el pago de prueba. Preguntar antes. HTTPS, imágenes fuera de la carpeta pública, copias fuera del servidor, límite de registros por minuto en Nginx. Comprobar que el usuario de la base no sea superusuario ni tenga BYPASSRLS.
 4. **Pago real** y términos y privacidad.
 5. **Panel del dueño.** Negocios, pagos y soporte, sin ver parejas. Hoy una contraseña olvidada de organizador se cambia con `manage.py changepassword`.
-6. **Después de diciembre.** Pasarela de pago, factura, correos, premios y otras fechas.
-
-Los premios y nominaciones pueden esperar a la etapa 6 si falta tiempo.
+6. **Después de diciembre.** Pasarela de pago, factura, correos y otras fechas.
 
 ## Falta para vender en otros países
 - **Pago:** una pasarela que cobre desde otros países.
-- **Hora e idioma:** todo usa la hora de Lima y solo español.
+- **Hora:** todo usa la hora de Lima.
 - **Factura:** `tax_id` solo admite 11 caracteres, como el RUC.
 
 ## Reglas que se conservan de la app anterior
@@ -128,3 +148,12 @@ Los premios y nominaciones pueden esperar a la etapa 6 si falta tiempo.
 ### 2026-12-02 · Gratis con límite, Pro y promoción
 - Se cambiaron los planes y se agregó Ikoodev. Las pruebas se escribieron primero y se vieron fallar.
 - Calidad: 183 pruebas del servidor y 47 de las pantallas; 4 recorridos en Chrome, uno de un grupo gratis. Se revisaron capturas de celular y computadora.
+
+### 2026-12-02 · «Los más», pantallas simples, diseños e idiomas
+- Cada parte se hizo con pruebas escritas primero y vistas fallar, y en su propio commit.
+- Al releer se vio que dos personas con el mismo nombre sumarían sus votos: se corrigió con prueba.
+- En celular no salía el dibujo de la entrada: ahora sale, para que se note el diseño.
+- Calidad: 216 pruebas del servidor (ejecutan todo el código) y 217 de las pantallas (97 % de las líneas). CRAP máximo 8.1. Sin código repetido en el servidor.
+- Errores puestos a propósito en `awards.py`: 19; las pruebas vieron 18 y el otro no cambiaba nada, así que se quitó ese dato. Las pantallas no se probaron así.
+- Siete recorridos en Chrome. Se revisaron capturas de celular y computadora.
+- Las traducciones las hizo Claude; nadie más las ha revisado.
