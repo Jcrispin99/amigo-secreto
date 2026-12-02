@@ -1,6 +1,7 @@
 """One event's data. Every table has its event; the database hides and refuses any other event's rows.
 
 A new table here needs the lock and the event-matching links of migration 0002, or StructureTests fail."""
+from unicodedata import normalize
 from django.contrib.auth.hashers import make_password
 from django.db import models
 from django.utils.crypto import salted_hmac
@@ -93,6 +94,11 @@ class DraftPair(models.Model):
         ordering = ["id"]
 
 
+def title_key(title):
+    """The same title whatever its capitals or the way its accents were typed."""
+    return normalize("NFKC", title.casefold())[:160]
+
+
 class Category(models.Model):
     event = models.ForeignKey(Event, on_delete=models.PROTECT, related_name="+")
     title = models.CharField(max_length=80)
@@ -104,7 +110,7 @@ class Category(models.Model):
         constraints = [models.UniqueConstraint(fields=["event", "title_key"], name="one_category_per_event")]
 
     def save(self, *args, **kwargs):
-        self.title_key = self.title.casefold()
+        self.title_key = title_key(self.title)
         super().save(*args, **kwargs)
 
 

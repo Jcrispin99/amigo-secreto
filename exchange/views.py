@@ -3,7 +3,7 @@ from business.forms import validated
 from business.http import endpoint, ok, refused
 from business.models import Order
 from business.payments import settle
-from . import billing, draw, forms, gifts, services
+from . import awards, billing, draw, forms, gifts, services
 from .access import enter, leave, organizer_endpoint, participant_endpoint
 from .presentation import invitation_data, organizer_state, participant_state
 
@@ -60,6 +60,18 @@ def gift_image(request, data, event, participant):
     return FileResponse(image.open(), content_type="image/webp", headers={"Cache-Control": "private, max-age=3600"})
 
 
+@participant_endpoint()
+def propose(request, data, event, participant):
+    awards.propose(event, participant, **validated(forms.CategoryForm, data))
+    return ok()
+
+
+@participant_endpoint()
+def vote(request, data, event, participant):
+    awards.vote(event, participant, **validated(forms.VoteForm, data))
+    return ok()
+
+
 @organizer_endpoint("GET")
 def organizer(request, data, event):
     return ok(organizer_state(event))
@@ -72,7 +84,7 @@ def reset_pin(request, data, event):
 
 @organizer_endpoint()
 def approve(request, data, event):
-    services.approve_participant(**validated(forms.ApprovalForm, data))
+    services.approve_participant(event, **validated(forms.ApprovalForm, data))
     return ok()
 
 
@@ -118,6 +130,30 @@ def add_rule(request, data, event):
 @organizer_endpoint()
 def remove_rule(request, data, event):
     draw.remove_rule(**validated(forms.RecordForm, data))
+    return ok()
+
+
+@organizer_endpoint()
+def add_category(request, data, event):
+    awards.add_category(event, approved=True, **validated(forms.CategoryForm, data))
+    return ok()
+
+
+@organizer_endpoint()
+def approve_category(request, data, event):
+    awards.approve_category(event, **validated(forms.RecordForm, data))
+    return ok()
+
+
+@organizer_endpoint()
+def remove_category(request, data, event):
+    awards.remove_category(event, **validated(forms.RecordForm, data))
+    return ok()
+
+
+@organizer_endpoint()
+def publish_awards(request, data, event):
+    awards.publish(event)
     return ok()
 
 

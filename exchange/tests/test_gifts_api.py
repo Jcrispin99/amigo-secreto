@@ -64,13 +64,14 @@ class GiftTests(EventCase):
 
 
 class ColleagueTests(EventCase):
-    def test_only_approved_people_see_who_joined_and_never_the_codes(self):
+    def test_only_approved_people_see_names_and_never_the_codes(self):
         luis, luis_browser = self.ready("LUIS")
-        ana = self.joined()
-        self.assertEqual(self.me().json()["participants"], [])
-        self.assertEqual(self.me(luis_browser).json()["participants"], [
-            {"id": luis.pk, "name": "Luis Soto", "approved": True}, {"id": ana.pk, "name": "Ana Soto", "approved": False}])
-        self.assertNotIn("LUIS\"", self.me(luis_browser).content.decode())
+        ana, ana_browser = self.ready("ANA", approved=False)
+        self.assertEqual(self.me(ana_browser).json()["colleagues"], [])
+        self.assertEqual(self.me(luis_browser).json()["colleagues"], [])
+        self.organize("approve", {"id": ana.pk, "approved": True})
+        self.assertEqual(self.me(ana_browser).json()["colleagues"], [{"id": luis.pk, "name": "Luis Soto"}])
+        self.assertNotIn("LUIS\"", self.me(ana_browser).content.decode())
 
 
 @override_settings(MEDIA_ROOT=MEDIA)

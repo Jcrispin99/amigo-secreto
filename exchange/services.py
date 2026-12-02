@@ -1,5 +1,6 @@
 from business.attempts import attempt
 from business.http import require
+from . import awards
 from .gifts import discard_images, in_draw
 from .models import Participant
 from .pins import is_easy, random_pin
@@ -47,17 +48,20 @@ def reset_pin(id):
     return pin
 
 
-def approve_participant(id, approved):
+def approve_participant(event, id, approved):
     participant = Participant.objects.get(pk=id)
     require(approved or not in_draw(participant), "Esta persona ya está en el sorteo; no se puede retirar.")
     participant.approved = approved
     participant.save(update_fields=["approved"])
+    if not approved:
+        awards.withdraw(event, participant)
 
 
 def reject_participant(id):
     """Remove a pending registration, so its code is free again."""
     participant = Participant.objects.get(pk=id)
     require(not participant.approved, "Solo puedes rechazar inscripciones pendientes. Primero retira la aprobación.")
+    require(not awards.votes_of(participant).exists(), "Esta persona aparece en los resultados de «Los más»; no se puede borrar.")
     discard_images(participant.gifts.all())
     participant.delete()
 

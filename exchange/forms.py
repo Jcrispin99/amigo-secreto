@@ -62,6 +62,15 @@ class RecordForm(forms.Form):
     id = forms.IntegerField(label="Registro", min_value=1)
 
 
+class CategoryForm(forms.Form):
+    title = NameField(label="Categoría", max_length=80)
+
+
+class VoteForm(forms.Form):
+    category_id = forms.IntegerField(label="Categoría", min_value=1)
+    nominee_id = forms.IntegerField(label="Persona", min_value=1)
+
+
 class OrderForm(forms.Form):
     reference = forms.CharField(label="Pago", max_length=40)
 

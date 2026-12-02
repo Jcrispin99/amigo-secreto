@@ -30,7 +30,8 @@ class RegisterTests(EventCase):
         self.assertEqual(self.me().json(), {
             "event": {"name": self.event.name, "business": "Panadería Sol", "date": None, "budget": "50.00", "currency": "PEN", "registration": "open"},
             "me": {"id": ana.pk, "name": "Ana María Soto", "approved": False, "must_change_pin": False},
-            "invite": self.event.invite_code, "gifts": [], "recipient": None, "participants": []})
+            "invite": self.event.invite_code, "gifts": [], "recipient": None, "colleagues": [],
+            "awards": {"published": False, "categories": []}})
 
     def test_the_pin_is_never_stored_as_written(self):
         self.assertNotIn(PIN, self.joined().pin)
