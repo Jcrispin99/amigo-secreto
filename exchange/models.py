@@ -1,16 +1,22 @@
 """One event's data. Every table has its event; the database hides and refuses any other event's rows.
 
 A new table here needs the lock and the event-matching links of migration 0002, or StructureTests fail."""
+from django.contrib.auth.hashers import make_password
 from django.db import models
+from django.utils.crypto import salted_hmac
+from business.attempts import LimitedAttempts
 from business.models import Event
 
 
-class Participant(models.Model):
+class Participant(LimitedAttempts):
+    SECRET_FIELD = "pin"
     event = models.ForeignKey(Event, on_delete=models.PROTECT, related_name="+")
     document = models.CharField(max_length=8)
     first_name = models.CharField(max_length=80)
     last_name = models.CharField(max_length=80)
     approved = models.BooleanField(default=False)
+    pin = models.CharField(max_length=128, editable=False)
+    pin_temporary = models.BooleanField(default=False, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -19,6 +25,16 @@ class Participant(models.Model):
     @property
     def name(self):
         return f"{self.first_name} {self.last_name}"
+
+    @property
+    def session_stamp(self):
+        """Changes with the PIN, so a new PIN ends the sessions opened with the old one."""
+        return salted_hmac("exchange.participant.session", self.pin).hexdigest()
+
+    def set_pin(self, pin, temporary=False):
+        self.pin, self.pin_temporary = make_password(pin), temporary
+        self.reset_attempts()
+        self.save()
 
 
 class Gift(models.Model):
