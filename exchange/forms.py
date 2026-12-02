@@ -3,6 +3,7 @@ from django import forms
 from django.core.exceptions import ValidationError
 from business.forms import NameField, validated
 from business.models import CURRENCIES, Event
+from .models import DrawRule
 from .pins import DIGITS
 
 BAD_LINK = "El enlace de invitación no es válido. Pide uno nuevo al organizador."
@@ -49,6 +50,16 @@ class ChangePinForm(forms.Form):
 
 class ParticipantForm(forms.Form):
     id = forms.IntegerField(label="Participante", min_value=1)
+
+
+class RuleForm(forms.Form):
+    kind = forms.ChoiceField(label="Regla", choices=DrawRule.KINDS)
+    giver_id = forms.IntegerField(label="Primera persona", min_value=1)
+    receiver_id = forms.IntegerField(label="Segunda persona", min_value=1)
+
+
+class RecordForm(forms.Form):
+    id = forms.IntegerField(label="Registro", min_value=1)
 
 
 class ApprovalForm(ParticipantForm):

@@ -67,8 +67,9 @@ class Assignment(models.Model):
 
 class DrawRule(models.Model):
     """"avoid" is mutual: neither gives to the other. "force" goes from giver to receiver."""
+    KINDS = [("avoid", "No deben tocarse"), ("force", "Debe regalarle a")]
     event = models.ForeignKey(Event, on_delete=models.PROTECT, related_name="+")
-    kind = models.CharField(max_length=5, choices=[("avoid", "No deben tocarse"), ("force", "Debe regalarle a")])
+    kind = models.CharField(max_length=5, choices=KINDS)
     giver = models.ForeignKey(Participant, on_delete=models.CASCADE, related_name="+")
     receiver = models.ForeignKey(Participant, on_delete=models.CASCADE, related_name="+")
 

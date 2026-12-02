@@ -2,7 +2,7 @@ from urllib.parse import urlencode
 from django.db.models import Count, Exists, OuterRef
 from business.models import CURRENCIES
 from .gifts import FOLDER
-from .models import Assignment, Participant
+from .models import Assignment, DraftPair, DrawRule, Participant
 
 
 def event_data(event):
@@ -51,5 +51,12 @@ def roster_data():
     return [{**person(p), "code": p.code, "approved": p.approved, "gift_count": p.gift_count, "drawn": p.drawn} for p in people]
 
 
+def pair(row):
+    return {"giver": person(row.giver), "receiver": person(row.receiver)}
+
+
 def organizer_state(event):
-    return {"event": event_data(event), "invite": event.invite_code, "currencies": CURRENCIES, "roster": roster_data()}
+    people = ("giver", "receiver")
+    return {"event": event_data(event), "invite": event.invite_code, "currencies": CURRENCIES, "roster": roster_data(),
+            "rules": [{"id": rule.pk, "kind": rule.kind, **pair(rule)} for rule in DrawRule.objects.select_related(*people)],
+            "draft": [pair(row) for row in DraftPair.objects.select_related(*people)]}

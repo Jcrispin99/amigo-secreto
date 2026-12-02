@@ -16,4 +16,8 @@ urlpatterns = [
     path("organizer/reject", views.reject),
     path("organizer/settings", views.settings),
     path("organizer/registration", views.registration),
+    path("organizer/draw-preview", views.draw_preview),
+    path("organizer/draw-publish", views.draw_publish),
+    path("organizer/add-rule", views.add_rule),
+    path("organizer/remove-rule", views.remove_rule),
 ]

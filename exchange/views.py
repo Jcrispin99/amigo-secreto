@@ -1,7 +1,7 @@
 from django.http import FileResponse
 from business.forms import validated
 from business.http import endpoint, ok, refused
-from . import forms, gifts, services
+from . import draw, forms, gifts, services
 from .access import enter, leave, organizer_endpoint, participant_endpoint
 from .presentation import invitation_data, organizer_state, participant_state
 
@@ -90,4 +90,28 @@ def settings(request, data, event):
 def registration(request, data, event):
     is_open = validated(forms.RegistrationForm, data)["open"]
     services.change_event(event, registration="open" if is_open else "closed")
+    return ok()
+
+
+@organizer_endpoint()
+def draw_preview(request, data, event):
+    draw.preview(event)
+    return ok()
+
+
+@organizer_endpoint()
+def draw_publish(request, data, event):
+    draw.publish(event)
+    return ok()
+
+
+@organizer_endpoint()
+def add_rule(request, data, event):
+    draw.add_rule(event, **validated(forms.RuleForm, data))
+    return ok()
+
+
+@organizer_endpoint()
+def remove_rule(request, data, event):
+    draw.remove_rule(**validated(forms.RecordForm, data))
     return ok()

@@ -32,7 +32,7 @@ class EventCase(ApiCase):
 
     def stored(self, code=ANA["code"], event=None):
         with event_scope(event or self.event):
-            return Participant.objects.filter(code=code).first()
+            return Participant.objects.filter(code=code.upper()).first()
 
     def enter(self, client=None, event=None, **changes):
         data = {"invite": (event or self.event).invite_code, "code": ANA["code"], "pin": PIN}
