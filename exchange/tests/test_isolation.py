@@ -28,8 +28,8 @@ class IsolationTests(TestCase):
         organization = Organization.objects.create(name=name)
         return Event.objects.create(organization=organization, name="Navidad 2026")
 
-    def person(self, event, document):
-        return Participant.objects.create(event=event, document=document, first_name="Persona", last_name=document)
+    def person(self, event, code):
+        return Participant.objects.create(event=event, code=code, first_name="Persona", last_name=code)
 
     def test_without_choosing_an_event_nothing_can_be_read_or_written(self):
         self.assertEqual(Participant.objects.count(), 0)
@@ -82,11 +82,11 @@ class IsolationTests(TestCase):
                     Nomination.objects.create(event=self.gym, category=category, nominator=self.luis, nominee=nominee)
                     connection.check_constraints()
 
-    def test_the_same_document_may_join_two_events_but_only_once_each(self):
+    def test_the_same_code_may_join_two_events_but_only_once_each(self):
         with event_scope(self.gym):
-            self.person(self.gym, self.ana.document)
+            self.person(self.gym, self.ana.code)
             with self.assertRaises(IntegrityError), transaction.atomic():
-                self.person(self.gym, self.ana.document)
+                self.person(self.gym, self.ana.code)
 
     def test_the_scope_ends_with_its_block_even_after_an_error(self):
         with event_scope(self.bakery):

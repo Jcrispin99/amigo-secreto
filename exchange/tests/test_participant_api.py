@@ -36,16 +36,31 @@ class RegisterTests(EventCase):
     def test_the_pin_is_never_stored_as_written(self):
         self.assertNotIn(PIN, self.joined().pin)
 
-    def test_the_same_document_joins_an_event_once_and_other_events_too(self):
+    def test_the_same_code_joins_an_event_once_and_other_events_too(self):
         self.joined()
         self.assert_refused(self.register(Client(), pin=NEW_PIN), "ya está inscrito")
         self.assertEqual(self.enter(Client()).status_code, 200)
         self.joined(Client(), self.business(Client(), email="otra@example.com"))
 
+    def test_the_code_may_be_any_worker_code_or_nickname(self):
+        for number, code in enumerate(("7", "EMP-002", "juan.p", "Muñoz_3", "田中", "٤٥٦")):
+            with self.subTest(code):
+                browser = Client()
+                self.assertEqual(self.register(browser, code=code, first_name=f"Persona {number}").status_code, 201)
+                self.assertEqual(self.enter(code=code).status_code, 200)
+                self.assertEqual(self.me().json()["me"]["name"], f"Persona {number} Soto")
+
+    def test_capitals_spaces_and_letter_variants_do_not_matter_in_a_code(self):
+        self.joined(code="Emp-Ñ1")
+        for code in ("emp-ñ1", " EMP - Ñ1 ", "EMP-N\u03031", "ＥＭＰ-Ñ１"):
+            with self.subTest(code):
+                self.assertEqual(self.enter(Client(), code=code).status_code, 200)
+                self.assert_refused(self.register(Client(), code=code), "Este código ya está inscrito")
+
     def test_wrong_data_is_refused(self):
-        cases = {"dni": ("1234567", "123456789", "1234567a", "12345678\n", "١٢٣٤٥٦٧٨", ""), "first_name": ("", " ", "x" * 81),
+        cases = {"code": ("", "  ", "x" * 31, "ana@soto", "<b>", "a/b", "ﬃ" * 11, "a\x00b"), "first_name": ("", " ", "x" * 81),
                  "last_name": ("", "x" * 81), "pin": ("12345", "4829130", "48291a", "482913\n", "")}
-        labels = {"dni": "DNI", "first_name": "Nombres", "last_name": "Apellidos", "pin": "Clave"}
+        labels = {"code": "Código", "first_name": "Nombres", "last_name": "Apellidos", "pin": "Clave"}
         for field, values in cases.items():
             for value in values:
                 with self.subTest(field=field, value=value):
@@ -53,13 +68,13 @@ class RegisterTests(EventCase):
         self.assertIsNone(self.stored())
 
     def test_an_easy_pin_is_refused(self):
-        for pin in ("123456", "900000"):
-            self.assert_refused(self.register(pin=pin), "Clave: Es fácil de adivinar")
+        for changes in ({"pin": "123456"}, {"code": f"EMP{PIN}"}):
+            self.assert_refused(self.register(**changes), "Clave: Es fácil de adivinar")
 
     def test_closed_registration_refuses_new_people_but_lets_others_enter(self):
         self.joined(Client())
         Event.objects.update(registration="closed")
-        self.assert_refused(self.register(dni="90000002"), "Las inscripciones ya están cerradas")
+        self.assert_refused(self.register(code="EMP-002"), "Las inscripciones ya están cerradas")
         self.assertEqual(self.enter().status_code, 200)
 
 
@@ -76,15 +91,15 @@ class EntryTests(EventCase):
         self.assert_refused(self.me(), "Ingresa", 401)
         self.assertEqual(self.post("participant/logout").status_code, 200)
 
-    def test_a_wrong_pin_and_an_unknown_document_look_the_same(self):
-        wrong, unknown = self.enter(pin=NEW_PIN), self.enter(dni="90000009")
+    def test_a_wrong_pin_and_an_unknown_code_look_the_same(self):
+        wrong, unknown = self.enter(pin=NEW_PIN), self.enter(code="EMP-009")
         self.assert_refused(wrong, "no coinciden")
         self.assertEqual(wrong.json(), unknown.json())
         self.assert_refused(self.me(), "Ingresa", 401)
 
     def test_an_incomplete_entry_is_refused(self):
         self.assert_refused(self.enter(pin=""), "Clave: ")
-        self.assert_refused(self.enter(dni="1"), "DNI: ")
+        self.assert_refused(self.enter(code=""), "Código: ")
 
     def test_attempts_are_limited_across_browsers(self):
         for _ in range(4):
@@ -93,10 +108,10 @@ class EntryTests(EventCase):
         self.assert_refused(self.enter(), "Demasiados intentos")
 
     def test_the_limit_of_one_person_does_not_stop_others(self):
-        self.joined(Client(), dni="90000002")
+        self.joined(Client(), code="EMP-002")
         for _ in range(5):
             self.enter(Client(), pin=NEW_PIN)
-        self.assertEqual(self.enter(dni="90000002").status_code, 200)
+        self.assertEqual(self.enter(code="EMP-002").status_code, 200)
 
     def test_the_session_is_renewed_on_entry(self):
         self.enter()
@@ -117,7 +132,7 @@ class EntryTests(EventCase):
         self.enter(event=other)
         self.assertEqual(self.me().json()["me"]["name"], "Otra Soto")
 
-    def test_a_document_of_another_event_does_not_open_this_one(self):
+    def test_a_code_of_another_event_does_not_open_this_one(self):
         other = self.business(Client(), email="otra@example.com")
         self.assert_refused(self.enter(event=other), "no coinciden")
 
@@ -129,7 +144,7 @@ class EntryTests(EventCase):
 
     def test_organizer_and_participant_sessions_do_not_mix(self):
         self.assert_refused(self.me(self.organizer), "Ingresa", 401)
-        self.joined(self.organizer, dni="90000002")
+        self.joined(self.organizer, code="EMP-002")
         self.post("participant/logout", client=self.organizer)
         self.assertIn("_auth_user_id", self.organizer.session)
 
@@ -163,7 +178,9 @@ class ChangePinTests(EventCase):
 
     def test_the_new_pin_must_be_good_and_different(self):
         self.assert_refused(self.change(pin="123456"), "Clave: Es fácil de adivinar")
-        self.assert_refused(self.change(pin="000001"), "Clave: Es fácil de adivinar")
+        browser = Client()
+        self.joined(browser, code=f"EMP{NEW_PIN}")
+        self.assert_refused(self.change(browser), "Clave: Es fácil de adivinar")
         self.assert_refused(self.change(pin=PIN), "Clave: Elige una distinta")
         self.assert_refused(self.change(pin="1"), "Clave: ")
 

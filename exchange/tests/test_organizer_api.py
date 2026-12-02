@@ -26,12 +26,12 @@ class OrganizerCase(EventCase):
 
 class StateTests(OrganizerCase):
     def test_the_organizer_sees_the_event_its_link_and_who_joined(self):
-        luis = self.joined(Client(), dni="90000002", first_name="Luis")
+        luis = self.joined(Client(), code="EMP-002", first_name="Luis")
         self.assertEqual(self.state().json(), {
             "event": {"name": self.event.name, "business": "Panadería Sol", "date": None, "budget": "50.00", "registration": "open"},
             "invite": self.event.invite_code,
-            "roster": [{"id": self.ana.pk, "name": "Ana Soto", "document": "90000001", "approved": False},
-                       {"id": luis.pk, "name": "Luis Soto", "document": "90000002", "approved": False}]})
+            "roster": [{"id": self.ana.pk, "name": "Ana Soto", "code": "EMP-001", "approved": False},
+                       {"id": luis.pk, "name": "Luis Soto", "code": "EMP-002", "approved": False}]})
 
     def test_each_organizer_sees_only_their_own_event(self):
         other = Client()

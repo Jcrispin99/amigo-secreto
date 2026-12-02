@@ -35,8 +35,8 @@ class ParallelGuessTests(TransactionTestCase):
         self.assertEqual(holder.failed_attempts, 5)
 
     def test_participant_pins(self):
-        register_participant(self.event, "90000001", "Ana", "Soto", "482913")
-        answers = parallel(lambda: sign_in(self.event, "90000001", "739158"))
+        register_participant(self.event, "EMP-001", "Ana", "Soto", "482913")
+        answers = parallel(lambda: sign_in(self.event, "EMP-001", "739158"))
         with event_scope(self.event):
             self.assert_only_five_were_checked(answers, Participant.objects.get())
 

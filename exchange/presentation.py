@@ -16,7 +16,7 @@ def participant_state(event, participant):
 
 
 def roster_data():
-    return [{"id": person.pk, "name": person.name, "document": person.document, "approved": person.approved}
+    return [{"id": person.pk, "name": person.name, "code": person.code, "approved": person.approved}
             for person in Participant.objects.order_by("pk")]
 
 

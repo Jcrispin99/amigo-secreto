@@ -11,7 +11,7 @@ from business.models import Event
 class Participant(LimitedAttempts):
     SECRET_FIELD = "pin"
     event = models.ForeignKey(Event, on_delete=models.PROTECT, related_name="+")
-    document = models.CharField(max_length=8)
+    code = models.CharField(max_length=30)
     first_name = models.CharField(max_length=80)
     last_name = models.CharField(max_length=80)
     approved = models.BooleanField(default=False)
@@ -20,7 +20,7 @@ class Participant(LimitedAttempts):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        constraints = [models.UniqueConstraint(fields=["event", "document"], name="one_document_per_event")]
+        constraints = [models.UniqueConstraint(fields=["event", "code"], name="one_code_per_event")]
 
     @property
     def name(self):

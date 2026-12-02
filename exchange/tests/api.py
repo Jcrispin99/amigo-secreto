@@ -4,7 +4,7 @@ from exchange.models import Participant
 from exchange.scope import event_scope
 
 PIN = "482913"
-ANA = {"dni": "90000001", "first_name": "Ana", "last_name": "Soto", "pin": PIN}
+ANA = {"code": "EMP-001", "first_name": "Ana", "last_name": "Soto", "pin": PIN}
 
 
 class EventCase(ApiCase):
@@ -22,14 +22,14 @@ class EventCase(ApiCase):
         event = event or self.event
         response = self.register(client, event, **changes)
         self.assertEqual(response.status_code, 201, response.content.decode())
-        return self.stored(changes.get("dni", ANA["dni"]), event)
+        return self.stored(changes.get("code", ANA["code"]), event)
 
-    def stored(self, document=ANA["dni"], event=None):
+    def stored(self, code=ANA["code"], event=None):
         with event_scope(event or self.event):
-            return Participant.objects.filter(document=document).first()
+            return Participant.objects.filter(code=code).first()
 
     def enter(self, client=None, event=None, **changes):
-        data = {"invite": (event or self.event).invite_code, "dni": ANA["dni"], "pin": PIN}
+        data = {"invite": (event or self.event).invite_code, "code": ANA["code"], "pin": PIN}
         return self.post("participant/login", data | changes, client)
 
     def me(self, client=None):
