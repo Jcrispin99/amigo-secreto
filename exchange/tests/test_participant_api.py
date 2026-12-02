@@ -8,7 +8,7 @@ from exchange.tests.api import NEW_PIN, PIN, EventCase
 class InvitationTests(EventCase):
     def test_the_link_says_which_business_and_event_it_opens(self):
         response = self.get("invitation", invite=self.event.invite_code)
-        self.assertEqual(response.json(), {"business": "Panadería Sol", "event": self.event.name, "registration": "open", "theme": "christmas"})
+        self.assertEqual(response.json(), {"business": "Panadería Sol", "event": self.event.name, "registration": "open", "theme": "paper", "welcome": ""})
 
     def test_a_wrong_link_opens_nothing(self):
         for code in ("", "inventado", str(self.event.pk)):
@@ -29,7 +29,7 @@ class RegisterTests(EventCase):
         self.assertEqual((ana.name, ana.approved), ("Ana María Soto", False))
         self.assertEqual(self.me().json(), {
             "event": {"name": self.event.name, "business": "Panadería Sol", "date": None, "budget": "50.00", "currency": "PEN", "registration": "open",
-                      "theme": "christmas"},
+                      "theme": "paper", "reveal": "surprise", "welcome": ""},
             "me": {"id": ana.pk, "name": "Ana María Soto", "approved": False, "must_change_pin": False},
             "invite": self.event.invite_code, "gifts": [], "recipient": None, "colleagues": [],
             "awards": {"published": False, "categories": []}})

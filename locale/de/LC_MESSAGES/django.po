@@ -262,3 +262,9 @@ msgstr "Du kannst nur offene Anmeldungen ablehnen. Nimm zuerst die Bestätigung 
 
 msgid "Esta persona aparece en los resultados de «Los más»; no se puede borrar."
 msgstr "Diese Person steht in den Ergebnissen von „Team-Titel“ und kann nicht gelöscht werden."
+
+msgid "Sorpresa"
+msgstr "Überraschung"
+
+msgid "Mensaje"
+msgstr "Nachricht"

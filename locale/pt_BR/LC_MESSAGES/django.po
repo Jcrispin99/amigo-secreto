@@ -262,3 +262,9 @@ msgstr "Você só pode recusar inscrições pendentes. Primeiro retire a aprova�
 
 msgid "Esta persona aparece en los resultados de «Los más»; no se puede borrar."
 msgstr "Esta pessoa aparece nos resultados de “Os mais”; não pode ser apagada."
+
+msgid "Sorpresa"
+msgstr "Surpresa"
+
+msgid "Mensaje"
+msgstr "Mensagem"

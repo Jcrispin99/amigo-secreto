@@ -29,5 +29,4 @@ def billing_data(event):
 
 def order_data(order):
     return {"business": order.event.organization.name, "event": order.event.name, "people": order.people, "amount": str(order.amount),
-            "currency": order.currency, "status": order.status, "test": order.method == "test",
-            "theme": order.event.theme}
+            "currency": order.currency, "status": order.status, "test": order.method == "test"}

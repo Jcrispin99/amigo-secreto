@@ -262,3 +262,9 @@ msgstr "Puoi rifiutare solo le iscrizioni in attesa. Prima ritira l’approvazio
 
 msgid "Esta persona aparece en los resultados de «Los más»; no se puede borrar."
 msgstr "Questa persona compare nei risultati di «I più»; non si può cancellare."
+
+msgid "Sorpresa"
+msgstr "Sorpresa"
+
+msgid "Mensaje"
+msgstr "Messaggio"

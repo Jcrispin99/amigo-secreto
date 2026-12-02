@@ -4,7 +4,7 @@ from django.core.exceptions import ValidationError
 from django.utils.text import format_lazy
 from django.utils.translation import gettext_lazy as _
 from business.forms import NameField, validated
-from business.models import CURRENCY_CHOICES, THEMES, Event
+from business.models import CURRENCY_CHOICES, Event, REVEALS, THEMES
 from .models import DrawRule
 from .pins import DIGITS
 
@@ -97,8 +97,10 @@ class SettingsForm(forms.Form):
     currency = forms.ChoiceField(label=_("Moneda"), choices=CURRENCY_CHOICES)
 
 
-class ThemeForm(forms.Form):
+class PresentationForm(forms.Form):
     theme = forms.ChoiceField(label=_("Diseño"), choices=THEMES)
+    reveal = forms.ChoiceField(label=_("Sorpresa"), choices=REVEALS)
+    welcome = forms.CharField(label=_("Mensaje"), max_length=160, required=False)
 
 
 class ImageForm(forms.Form):

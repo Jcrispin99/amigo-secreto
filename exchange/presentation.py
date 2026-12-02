@@ -9,11 +9,13 @@ from .models import Assignment, Category, DraftPair, DrawRule, Participant
 
 def event_data(event):
     return {"name": event.name, "business": event.organization.name, "date": event.exchange_date, "budget": str(event.budget),
-            "currency": event.currency, "registration": event.registration, "theme": event.theme}
+            "currency": event.currency, "registration": event.registration, "theme": event.theme,
+            "reveal": event.reveal, "welcome": event.welcome}
 
 
 def invitation_data(event):
-    return {"business": event.organization.name, "event": event.name, "registration": event.registration, "theme": event.theme}
+    return {"business": event.organization.name, "event": event.name, "registration": event.registration, "theme": event.theme,
+            "welcome": event.welcome}
 
 
 def person(participant):

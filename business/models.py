@@ -54,7 +54,8 @@ CURRENCIES = ["PEN", "USD", "EUR", "ARS", "BOB", "BRL", "CAD", "CLP", "COP", "CR
 CURRENCY_CHOICES = [(code, code) for code in CURRENCIES]
 
 
-THEMES = [("christmas", "Navidad"), ("snow", "Nieve"), ("party", "Fiesta"), ("love", "Amor y amistad"), ("night", "Noche")]
+THEMES = [("paper", "Papel de regalo"), ("poster", "Cartel chicha"), ("mail", "Correo secreto"), ("machine", "La máquina"), ("sweater", "Suéter navideño")]
+REVEALS = [("surprise", "Con sorpresa"), ("direct", "Directo")]
 
 
 def new_invite_code():
@@ -69,7 +70,9 @@ class Event(models.Model):
     exchange_date = models.DateField(null=True, blank=True)
     budget = models.DecimalField(max_digits=8, decimal_places=2, default=50)
     currency = models.CharField(max_length=3, default="PEN", choices=CURRENCY_CHOICES)
-    theme = models.CharField(max_length=12, default="christmas", choices=THEMES)
+    theme = models.CharField(max_length=12, default="paper", choices=THEMES)
+    reveal = models.CharField(max_length=12, default="surprise", choices=REVEALS)
+    welcome = models.CharField(max_length=160, blank=True, help_text="The organizer's own invitation; empty means the one of the design.")
     registration = models.CharField(max_length=12, default="open", choices=[("open", "Abierta"), ("closed", "Cerrada")])
     awards = models.CharField(max_length=12, default="nominations", choices=[("nominations", "Nominaciones"), ("published", "Resultados")])
     created_at = models.DateTimeField(auto_now_add=True)

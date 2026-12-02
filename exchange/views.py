@@ -101,8 +101,8 @@ def settings(request, data, event):
 
 
 @organizer_endpoint()
-def theme(request, data, event):
-    services.change_event(event, **validated(forms.ThemeForm, data))
+def presentation(request, data, event):
+    services.change_event(event, **validated(forms.PresentationForm, data))
     return ok()
 
 

@@ -262,3 +262,9 @@ msgstr "You can only reject pending registrations. First withdraw the approval."
 
 msgid "Esta persona aparece en los resultados de «Los más»; no se puede borrar."
 msgstr "This person appears in the “The most” results and cannot be deleted."
+
+msgid "Sorpresa"
+msgstr "Surprise"
+
+msgid "Mensaje"
+msgstr "Message"
