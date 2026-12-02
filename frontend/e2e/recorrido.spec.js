@@ -50,7 +50,6 @@ async function enter(page, link, code, pin) {
 }
 
 async function saveGifts(page) {
-  await button(page, "Mis regalos").click();
   for (const n of [1, 2, 3]) {
     await page.getByLabel(`Regalo ${n}`, { exact: true }).fill(`Deseo ${n}`);
     await page.getByLabel(`Monto del regalo ${n}`).fill("45.90");
@@ -121,16 +120,15 @@ test("a business pays, draws and each person sees only their secret friend", asy
       .evaluate((image) => image.naturalWidth),
   ).toBeGreaterThan(0);
   await fitsPhone(ana, "regalos");
-  await button(ana, "Mi amigo secreto").click();
   await expect(ana.getByText("Falta que te aprueben")).toBeVisible();
 
   seed("sol@example.com", "24");
   await button(page, "Actualizar").click();
-  await button(page, "Participantes").click();
+  await button(page, "Equipo").click();
   const row = page.getByRole("row", { name: /Ana Prueba/ });
   await row.getByRole("button", { name: "Aprobar" }).click();
   await expect(row).toContainText("Lista para sortear");
-  await fitsPhone(page, "participantes");
+  await fitsPhone(page, "equipo");
 
   await button(page, "Sorteo").click();
   await expect(page.getByText(/pago de prueba/)).toBeVisible();
@@ -169,6 +167,7 @@ test("a business pays, draws and each person sees only their secret friend", asy
   await expect(
     ana.getByRole("heading", { name: anas.replace("Ana Prueba → ", "") }),
   ).toBeVisible();
+  await expect(ana.locator("main .card")).toHaveCount(1);
   await fitsPhone(ana, "amigo-secreto");
   expect(failures).toEqual([]);
 });
@@ -190,7 +189,7 @@ test("a forgotten PIN waits, is replaced by a temporary one and must be changed"
   await expect(other.getByRole("alert")).toContainText("Demasiados intentos");
 
   await button(page, "Actualizar").click();
-  await button(page, "Participantes").click();
+  await button(page, "Equipo").click();
   await button(page, "Nueva clave").click();
   await confirm(page);
   const notice = await page.getByRole("status").textContent();
@@ -202,7 +201,7 @@ test("a forgotten PIN waits, is replaced by a temporary one and must be changed"
   await expect(
     luis.getByRole("heading", { name: "Elige tu clave" }),
   ).toBeVisible();
-  await expect(button(luis, "Mis regalos")).toBeHidden();
+  await expect(button(luis, "Los más")).toBeHidden();
   await luis.getByLabel("Clave actual").fill(temporary);
   await luis.getByLabel("Clave nueva").fill(NEW_PIN);
   await button(luis, "Guardar mi clave").click();
@@ -222,6 +221,60 @@ test("a small team draws for free", async ({ page }) => {
 
 test("a second business does not see the first one", async ({ page }) => {
   await registerBusiness(page, "Clínica", "clinica@example.com");
-  await button(page, "Participantes").click();
+  await button(page, "Equipo").click();
   await expect(page.getByText("Todavía no hay inscritos")).toBeVisible();
+});
+
+test("people propose and vote once, and winners appear when published", async ({
+  browser,
+  page,
+}) => {
+  const link = await registerBusiness(page, "Ferretería", "fer@example.com");
+  const ana = await newPerson(browser);
+  await join(ana, link, "ana", "Ana");
+  await button(ana, "Los más").click();
+  await expect(ana.getByText("Falta que te aprueben")).toBeVisible();
+  seed("fer@example.com", "6");
+  await button(page, "Actualizar").click();
+  await button(page, "Equipo").click();
+  await page
+    .getByRole("row", { name: /Ana Prueba/ })
+    .getByRole("button", { name: "Aprobar" })
+    .click();
+
+  await button(ana, "Actualizar").click();
+  await ana.getByLabel("Nueva categoría").fill("El más dormilón");
+  await button(ana, "Proponer").click();
+  await expect(ana.getByRole("status")).toContainText("la revisará");
+  await fitsPhone(ana, "los-mas-vacio");
+
+  await button(page, "Actualizar").click();
+  await button(page, "Los más").click();
+  await expect(page.getByText("Por aprobar")).toBeVisible();
+  await fitsPhone(page, "los-mas-organizador");
+  await button(page, "Aprobar").click();
+  await page.getByLabel("Nueva categoría").fill("El más empeñoso");
+  await button(page, "Agregar").click();
+  await expect(
+    page.getByRole("heading", { name: "El más empeñoso" }),
+  ).toBeVisible();
+
+  await button(ana, "Actualizar").click();
+  const sleepy = ana.locator("article", { hasText: "El más dormilón" });
+  await sleepy.getByLabel("Elige a una persona").click();
+  const nominee = await sleepy.getByRole("option").first().textContent();
+  await sleepy.getByRole("option").first().click();
+  await fitsPhone(ana, "los-mas-votar");
+  await sleepy.getByRole("button", { name: "Votar" }).click();
+  await confirm(ana);
+  await expect(sleepy).toContainText(`Votaste por ${nominee}`);
+  await expect(sleepy).toContainText("1 voto");
+
+  await button(page, "Actualizar").click();
+  await button(page, "Publicar resultados").click();
+  await confirm(page);
+  await button(ana, "Actualizar").click();
+  await expect(sleepy.locator(".winner")).toContainText(nominee);
+  await expect(ana.getByText("Nadie votó aquí.")).toBeVisible();
+  await fitsPhone(ana, "los-mas-resultados");
 });

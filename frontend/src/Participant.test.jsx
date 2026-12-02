@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { expect, it } from "vitest";
 import App from "./App";
 import {
@@ -113,7 +119,8 @@ it("a temporary PIN must be changed before anything else", async () => {
   expect(
     await screen.findByRole("heading", { name: "Elige tu clave" }),
   ).toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: "Mis regalos" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Los más" })).toBeNull();
+  expect(screen.queryByLabelText("Regalo 1")).toBeNull();
   fill({ "Clave actual": "111222", "Clave nueva": "739158" });
   fireEvent.click(screen.getByRole("button", { name: "Guardar mi clave" }));
   await waitFor(() =>
@@ -124,7 +131,7 @@ it("a temporary PIN must be changed before anything else", async () => {
   );
 });
 
-it("goes on to the home once the temporary PIN is changed", async () => {
+it("goes on to the first screen once the temporary PIN is changed", async () => {
   let temporary = true;
   const me = participantState().me;
   open(() => participantState({ me: { ...me, must_change_pin: temporary } }), {
@@ -181,8 +188,7 @@ it("saves the three places with an image", async () => {
     image: "/api/participant/gift-image?name=x.webp",
   };
   const server = open(participantState({ gifts: [gift] }));
-  await goTo("Mis regalos");
-  expect(screen.getByLabelText("Regalo 2")).toHaveValue("Libro");
+  expect(await screen.findByLabelText("Regalo 2")).toHaveValue("Libro");
   expect(screen.getByAltText("Imagen de Libro").getAttribute("src")).toBe(
     gift.image,
   );
@@ -213,17 +219,25 @@ const GIFTS = [1, 2, 3].map((slot) => ({
   image: null,
 }));
 
-it("the secret friend and their gifts appear after the draw, and the own list is fixed", async () => {
+it("after the draw there is only a card with the secret friend and their gifts", async () => {
   const recipient = { id: 2, name: "Luis Paz", gifts: GIFTS };
   open(participantState({ gifts: GIFTS, recipient }));
-  await goTo("Mi amigo secreto");
-  expect(screen.getByRole("heading", { name: "Luis Paz" })).toBeInTheDocument();
-  expect(screen.getAllByText(/S\/\s20.00/)).toHaveLength(3);
-  await goTo("Mis regalos");
-  expect(screen.getByText(/Tu lista quedó fija/)).toBeInTheDocument();
   expect(
-    screen.queryByRole("button", { name: "Guardar mis regalos" }),
-  ).toBeNull();
+    await screen.findByRole("heading", { name: "Luis Paz" }),
+  ).toBeInTheDocument();
+  expect(screen.getAllByText(/S\/\s20.00/)).toHaveLength(3);
+  expect(document.querySelectorAll("main .card")).toHaveLength(1);
+  expect(screen.queryByLabelText("Regalo 1")).toBeNull();
+});
+
+it("there are only two screens to choose", async () => {
+  open(participantState());
+  const nav = await screen.findByRole("navigation");
+  expect(
+    within(nav)
+      .getAllByRole("button")
+      .map((item) => item.textContent),
+  ).toEqual(["Mi amigo secreto", "Los más"]);
 });
 
 it.each([
@@ -233,14 +247,17 @@ it.each([
 ])("says what is missing (approved %s)", async (approved, gifts, title) => {
   const me = { ...participantState().me, approved };
   open(participantState({ me, gifts }));
-  await goTo("Mi amigo secreto");
-  expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
+  expect(
+    await screen.findByRole("heading", { name: title }),
+  ).toBeInTheDocument();
+  expect(screen.getByLabelText("Regalo 1")).toBeInTheDocument();
 });
 
 it("amounts follow the currency of the event", async () => {
   open(participantState({ event: { ...EVENT, currency: "USD", date: null } }));
-  expect(await screen.findByText(/USD\s50.00/)).toBeInTheDocument();
-  expect(screen.getByText("Por confirmar")).toBeInTheDocument();
+  expect(
+    await screen.findByText(/USD\s50.00 · Entrega: Por confirmar/),
+  ).toBeInTheDocument();
 });
 
 const ikoodev = () =>
@@ -254,13 +271,8 @@ it("the invitation says who makes it", async () => {
   expect(ikoodev()).toEqual(["invitacion"]);
 });
 
-it("Ikoodev is presented once the secret friend is known", async () => {
-  open(
-    participantState({
-      gifts: GIFTS,
-      recipient: { id: 2, name: "Luis Paz", gifts: GIFTS },
-    }),
-  );
-  await goTo("Mi amigo secreto");
-  expect(ikoodev()).toEqual(["sorteo", "pie"]);
+it("inside, the foot of the page says who makes it", async () => {
+  open(participantState());
+  await screen.findByRole("heading", { name: /Hola, Ana/ });
+  expect(ikoodev()).toEqual(["pie"]);
 });

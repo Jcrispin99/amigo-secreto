@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Check, Link, Gift, Users } from "lucide-react";
-import { Badge, Button, Field, GiftLinks, PageTitle, money } from "./shared";
+import { Check, Gift } from "lucide-react";
+import { Button, Field, dateLabel, money } from "./shared";
 
 function editableGift(gift = {}) {
   return {
@@ -121,31 +121,6 @@ function GiftEditor({ gift, index, update, currency }) {
   );
 }
 
-function Registered({ participants, me }) {
-  return (
-    <aside className="card registered" aria-labelledby="registered-title">
-      <div className="section-heading">
-        <h2 id="registered-title">
-          <Users size={19} /> Inscritos
-        </h2>
-        <Badge>{participants.length}</Badge>
-      </div>
-      <ul>
-        {participants.map((person) => (
-          <li key={person.id}>
-            <span className="avatar small">{person.name.slice(0, 1)}</span>
-            <span className="registered-name">
-              {person.name}
-              {person.id === me.id && <small>(tú)</small>}
-            </span>
-            {!person.approved && <Badge muted>Por confirmar</Badge>}
-          </li>
-        ))}
-      </ul>
-    </aside>
-  );
-}
-
 export default function Gifts({ state, act, busy }) {
   const [gifts, setGifts] = useState(() =>
     Array.from({ length: 3 }, (_, index) =>
@@ -169,61 +144,30 @@ export default function Gifts({ state, act, busy }) {
     );
   }
   return (
-    <>
-      <PageTitle
-        eyebrow="UNA PISTA PARA TU AMIGO SECRETO"
-        title="Mis tres deseos"
-      >
-        Empieza con uno y completa los tres para entrar al sorteo. Tu amigo
-        secreto elegirá uno.
-      </PageTitle>
-      <div className="info-strip">
-        <Link size={18} />
-        <span>
-          Presupuesto sugerido:{" "}
-          <strong>{money(state.event.budget, currency)}</strong>. Puedes añadir
-          un enlace para que sea más fácil encontrarlo.
-        </span>
+    <form onSubmit={save}>
+      <p className="small-note budget-note">
+        {`Presupuesto sugerido: ${money(state.event.budget, currency)} · Entrega: ${dateLabel(state.event.date)}`}
+      </p>
+      <div className="gift-grid">
+        {gifts.map((gift, index) => (
+          <GiftEditor
+            key={index}
+            gift={gift}
+            index={index}
+            update={update}
+            currency={currency}
+          />
+        ))}
       </div>
-      <div className="gifts-layout">
-        <div>
-          {!state.recipient ? (
-            <form onSubmit={save}>
-              <div className="gift-grid">
-                {gifts.map((gift, index) => (
-                  <GiftEditor
-                    key={index}
-                    gift={gift}
-                    index={index}
-                    update={update}
-                    currency={currency}
-                  />
-                ))}
-              </div>
-              <div className="save-bar">
-                <p>
-                  {`Llevas ${state.gifts.length} de 3 regalos guardados. `}
-                  Podrás editar tu lista hasta que entres al sorteo.
-                </p>
-                <Button disabled={busy} type="submit">
-                  <Check size={18} />
-                  {busy ? "Guardando…" : "Guardar mis regalos"}
-                </Button>
-              </div>
-            </form>
-          ) : (
-            <section className="card">
-              <p className="small-note">
-                Tu lista quedó fija porque tu amigo secreto ya la está usando.
-              </p>
-              <GiftLinks gifts={state.gifts} currency={currency} />
-            </section>
-          )}
-        </div>
-        {state.me.approved && (
-          <Registered participants={state.participants} me={state.me} />
-        )}
+      <div className="save-bar">
+        <p>
+          {`Llevas ${state.gifts.length} de 3 regalos guardados. Podrás editar tu lista hasta que entres al sorteo.`}
+        </p>
+        <Button disabled={busy} type="submit">
+          <Check size={18} />
+          {busy ? "Guardando…" : "Guardar mis regalos"}
+        </Button>
       </div>
-    </>
+    </form>
   );
 }

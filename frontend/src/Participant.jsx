@@ -1,27 +1,21 @@
 import { useState } from "react";
 import {
-  ArrowRight,
-  CalendarDays,
+  Award,
   Gift,
   HeartHandshake,
-  Home as HomeIcon,
   KeyRound,
   LockKeyhole,
-  Wallet,
 } from "lucide-react";
 import { request, stateOf } from "./api";
+import { Ballot } from "./Awards";
 import Gifts from "./Gifts";
-import { Promo } from "./Ikoodev";
 import { Frame, Outside, OutsideForm, Shell } from "./Layout";
 import {
   Button,
-  Empty,
   Field,
-  GiftArt,
   GiftLinks,
   PageTitle,
   PinField,
-  Step,
   dateLabel,
   money,
 } from "./shared";
@@ -135,68 +129,11 @@ function ChangePin({ act, busy }) {
   );
 }
 
-function Home({ state, navigate }) {
-  const { me, event, gifts, recipient } = state;
-  return (
-    <>
-      <PageTitle
-        eyebrow={event.business.toUpperCase()}
-        title={`Hola, ${me.name.split(" ")[0]} ✧`}
-      >
-        Qué bueno tenerte aquí.
-      </PageTitle>
-      <section className="hero">
-        <div className="hero-copy">
-          <h2>
-            Los mejores regalos
-            <br />
-            empiezan <em>contigo.</em>
-          </h2>
-          <p>Comparte tus tres deseos y sorprende a alguien de tu equipo.</p>
-          <Button onClick={() => navigate("gifts")}>
-            Escribir mis deseos <ArrowRight size={17} />
-          </Button>
-        </div>
-        <GiftArt />
-      </section>
-      <div className="stats">
-        <article>
-          <CalendarDays />
-          <div>
-            <span>Nos encontramos</span>
-            <strong>{dateLabel(event.date)}</strong>
-          </div>
-        </article>
-        <article>
-          <Wallet />
-          <div>
-            <span>Presupuesto por regalo</span>
-            <strong>{money(event.budget, event.currency)}</strong>
-          </div>
-        </article>
-      </div>
-      <section className="card journey">
-        <Step number="1" title="Tu lugar en el equipo" done={me.approved}>
-          {me.approved
-            ? "Tu participación está confirmada."
-            : "Tu organizador revisará tu inscripción."}
-        </Step>
-        <Step number="2" title="Tus tres deseos" done={gifts.length === 3}>
-          {`Llevas ${gifts.length} de 3.`}
-        </Step>
-        <Step number="3" title="Tu amigo secreto" done={Boolean(recipient)}>
-          Lo sabrás después del sorteo.
-        </Step>
-      </section>
-    </>
-  );
-}
-
 function waitingReason({ me, gifts }) {
   if (!me.approved)
     return [
       "Falta que te aprueben",
-      "Tu organizador revisará tu inscripción. Mientras tanto, completa tus regalos.",
+      "Tu organizador revisará tu inscripción. Mientras tanto, escribe tus tres deseos.",
     ];
   if (gifts.length < 3)
     return [
@@ -209,37 +146,57 @@ function waitingReason({ me, gifts }) {
   ];
 }
 
-function Recipient({ state }) {
-  const { recipient, event } = state;
+function Waiting({ state }) {
   const [title, text] = waitingReason(state);
   return (
     <>
-      <PageTitle eyebrow="GUARDA EL SECRETO" title="Tu amigo secreto">
-        Un detalle elegido por ti puede alegrarle el día a alguien.
+      <PageTitle
+        eyebrow={state.event.business.toUpperCase()}
+        title={`Hola, ${state.me.name.split(" ")[0]} ✧`}
+      >
+        Cuenta qué te gustaría recibir. Tu amigo secreto elegirá uno.
       </PageTitle>
-      {recipient ? (
-        <>
-          <section className="card recipient-card">
-            <span className="empty-icon">
-              <Gift size={34} />
-            </span>
-            <span className="eyebrow">TE TOCA SORPRENDER A</span>
-            <h2>{recipient.name}</h2>
-            <p>Estas son sus tres ideas. Elige una.</p>
-            <GiftLinks gifts={recipient.gifts} currency={event.currency} />
-            <p className="small-note">
-              {`Presupuesto: ${money(event.budget, event.currency)} · Entrega: ${dateLabel(event.date)}`}
-            </p>
-          </section>
-          <Promo place="sorteo" />
-        </>
-      ) : (
-        <section className="card">
-          <Empty icon={LockKeyhole} title={title}>
-            {text}
-          </Empty>
-        </section>
-      )}
+      <div className="info-strip status-strip">
+        <LockKeyhole size={20} aria-hidden="true" />
+        <div>
+          <h2>{title}</h2>
+          <p>{text}</p>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function Recipient({ recipient, event }) {
+  return (
+    <section className="card recipient-card">
+      <span className="empty-icon">
+        <Gift size={34} />
+      </span>
+      <span className="eyebrow">TE TOCA SORPRENDER A</span>
+      <h1>{recipient.name}</h1>
+      <p>Estas son sus tres ideas. Elige una y guarda el secreto.</p>
+      <GiftLinks gifts={recipient.gifts} currency={event.currency} />
+      <p className="small-note">
+        {`Presupuesto: ${money(event.budget, event.currency)} · Entrega: ${dateLabel(event.date)}`}
+      </p>
+    </section>
+  );
+}
+
+/** Before the draw, the person's own wishes; afterwards, only the card of their secret friend. */
+function SecretFriend({ state, act, busy }) {
+  if (state.recipient)
+    return <Recipient recipient={state.recipient} event={state.event} />;
+  return (
+    <>
+      <Waiting state={state} />
+      <Gifts
+        key={JSON.stringify(state.gifts)}
+        state={state}
+        act={act}
+        busy={busy}
+      />
     </>
   );
 }
@@ -250,6 +207,7 @@ function Inside({ state, server }) {
     id: "pin",
     label: "Mi clave",
     icon: KeyRound,
+    corner: true,
     draw: () => (
       <section className="card narrow">
         <ChangePin act={act} busy={busy} />
@@ -258,29 +216,16 @@ function Inside({ state, server }) {
   };
   const pages = [
     {
-      id: "home",
-      label: "Inicio",
-      icon: HomeIcon,
-      draw: (navigate) => <Home state={state} navigate={navigate} />,
-    },
-    {
-      id: "gifts",
-      label: "Mis regalos",
-      icon: Gift,
-      draw: () => (
-        <Gifts
-          key={JSON.stringify(state.gifts)}
-          state={state}
-          act={act}
-          busy={busy}
-        />
-      ),
-    },
-    {
-      id: "recipient",
+      id: "friend",
       label: "Mi amigo secreto",
       icon: HeartHandshake,
-      draw: () => <Recipient state={state} />,
+      draw: () => <SecretFriend state={state} act={act} busy={busy} />,
+    },
+    {
+      id: "awards",
+      label: "Los más",
+      icon: Award,
+      draw: () => <Ballot state={state} server={server} />,
     },
     changePin,
   ];

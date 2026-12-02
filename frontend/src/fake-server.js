@@ -74,6 +74,7 @@ export function organizerState(changes = {}) {
     billing: { people: 4, free: 20, test: true, due: null, too_big: false },
     rules: [],
     draft: [],
+    awards: { published: false, categories: [] },
     ...changes,
   };
 }
@@ -85,7 +86,11 @@ export function participantState(changes = {}) {
     me: { id: 1, name: "Ana Soto", approved: true, must_change_pin: false },
     gifts: [],
     recipient: null,
-    participants: [{ id: 1, name: "Ana Soto", approved: true }],
+    colleagues: [
+      { id: 2, name: "Luis Paz" },
+      { id: 3, name: "Rosa Gil" },
+    ],
+    awards: { published: false, categories: [] },
     ...changes,
   };
 }

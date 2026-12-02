@@ -72,7 +72,7 @@ function NavItem({ item, current, navigate }) {
   );
 }
 
-/** The screens of someone who is inside. `pages` are {id, label, icon, draw}. */
+/** The screens of someone who is inside. `pages` are {id, label, icon, draw}; a `corner` one is a small icon. */
 export function Shell({ server, event, who, role, pages, logout }) {
   const [current, setCurrent] = useState(pages[0].id);
   function navigate(id) {
@@ -86,14 +86,16 @@ export function Shell({ server, event, who, role, pages, logout }) {
         <Brand />
         <div className="sidebar-label">{event.business.toUpperCase()}</div>
         <nav aria-label="Navegación principal">
-          {pages.map((item) => (
-            <NavItem
-              key={item.id}
-              item={item}
-              current={page.id}
-              navigate={navigate}
-            />
-          ))}
+          {pages
+            .filter((item) => !item.corner)
+            .map((item) => (
+              <NavItem
+                key={item.id}
+                item={item}
+                current={page.id}
+                navigate={navigate}
+              />
+            ))}
         </nav>
         <div className="profile">
           <span className="avatar">{who.slice(0, 1)}</span>
@@ -101,9 +103,24 @@ export function Shell({ server, event, who, role, pages, logout }) {
             <strong>{who}</strong>
             <small>{role}</small>
           </div>
+          {pages
+            .filter((item) => item.corner)
+            .map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                className="icon-button"
+                aria-label={label}
+                title={label}
+                aria-current={page.id === id ? "page" : undefined}
+                onClick={() => navigate(id)}
+              >
+                <Icon size={18} />
+              </button>
+            ))}
           <button
             className="icon-button"
             aria-label="Cerrar sesión"
+            title="Cerrar sesión"
             disabled={server.busy}
             onClick={logout}
           >

@@ -75,7 +75,7 @@ function Row({ person, act, ask, busy }) {
 export default function Roster({ roster, act, ask, busy }) {
   return (
     <>
-      <PageTitle eyebrow="TU EQUIPO" title="Participantes">
+      <PageTitle eyebrow="QUIÉNES PARTICIPAN" title="Equipo">
         Aprueba solo a quienes reconozcas.
       </PageTitle>
       <section className="card">

@@ -119,7 +119,7 @@ it("approves, rejects and resets the PIN of people", async () => {
   const server = open(organizerState(), {
     "organizer/reset-pin": { pin: "739158" },
   });
-  await goTo("Participantes");
+  await goTo("Equipo");
   const row = screen.getByText("Ana Soto").closest("tr");
   expect(row).toHaveTextContent("EMP-001");
   fireEvent.click(within(row).getByRole("button", { name: "Aprobar" }));
@@ -141,7 +141,7 @@ it("approves, rejects and resets the PIN of people", async () => {
 
 it("protects people already in the draw", async () => {
   open(organizerState());
-  await goTo("Participantes");
+  await goTo("Equipo");
   const row = screen.getByText("Rosa Gil").closest("tr");
   expect(row).toHaveTextContent("En el sorteo");
   expect(

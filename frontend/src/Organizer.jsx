@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  Award,
   CalendarDays,
   Copy,
   Home as HomeIcon,
@@ -9,6 +10,7 @@ import {
   Users,
 } from "lucide-react";
 import { stateOf } from "./api";
+import { AwardsBoard } from "./Awards";
 import DrawPlanner, { drawSummary } from "./DrawPlanner";
 import { Frame, Outside, OutsideForm, Shell } from "./Layout";
 import { Promo } from "./Ikoodev";
@@ -284,7 +286,7 @@ function Panel({ state, server }) {
     },
     {
       id: "people",
-      label: "Participantes",
+      label: "Equipo",
       icon: Users,
       draw: () => (
         <Roster roster={state.roster} act={act} ask={ask} busy={busy} />
@@ -295,6 +297,14 @@ function Panel({ state, server }) {
       label: "Sorteo",
       icon: Shuffle,
       draw: () => <DrawPlanner state={state} act={act} ask={ask} busy={busy} />,
+    },
+    {
+      id: "awards",
+      label: "Los más",
+      icon: Award,
+      draw: () => (
+        <AwardsBoard awards={state.awards} act={act} ask={ask} busy={busy} />
+      ),
     },
     {
       id: "event",
