@@ -25,7 +25,7 @@ class IsolationTests(TestCase):
             self.sara = self.person(self.gym, "33333333")
 
     def event(self, name):
-        organization = Organization.objects.create(name=name, slug=name.lower())
+        organization = Organization.objects.create(name=name)
         return Event.objects.create(organization=organization, name="Navidad 2026")
 
     def person(self, event, document):

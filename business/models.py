@@ -35,7 +35,6 @@ class User(AbstractUser):
 
 class Organization(models.Model):
     name = models.CharField(max_length=120)
-    slug = models.SlugField(max_length=60, unique=True)
     tax_id = models.CharField(max_length=11, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     members = models.ManyToManyField(User, through="Membership", related_name="organizations")

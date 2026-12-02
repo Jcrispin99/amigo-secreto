@@ -8,7 +8,7 @@ User = get_user_model()
 
 class BusinessTests(TestCase):
     def setUp(self):
-        self.organization = Organization.objects.create(name="Panadería", slug="panaderia")
+        self.organization = Organization.objects.create(name="Panadería")
 
     def test_organizers_sign_in_with_their_email_in_any_case(self):
         user = User.objects.create_user("Duena@Example.com", "Nieve!Feliz2026")
@@ -23,7 +23,7 @@ class BusinessTests(TestCase):
 
     def test_a_person_may_organize_several_businesses_but_joins_each_once(self):
         user = User.objects.create_user("duena@example.com", "Nieve!Feliz2026")
-        gym = Organization.objects.create(name="Gimnasio", slug="gimnasio")
+        gym = Organization.objects.create(name="Gimnasio")
         Membership.objects.create(user=user, organization=self.organization)
         Membership.objects.create(user=user, organization=gym)
         with self.assertRaises(IntegrityError), transaction.atomic():
