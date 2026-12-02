@@ -3,23 +3,24 @@ import { request } from "./api";
 import { Brand, Button, money } from "./shared";
 import { Frame } from "./Layout";
 import useServer from "./useServer";
+import { t } from "./i18n";
 
-const RESULTS = {
-  paid: ["Pago aprobado", "Ya puedes sortear.", CheckCircle2],
+const results = () => ({
+  paid: [t("Pago aprobado"), t("Ya puedes sortear."), CheckCircle2],
   rejected: [
-    "Pago rechazado",
-    "No se activó nada. Vuelve al panel para intentarlo otra vez.",
+    t("Pago rechazado"),
+    t("No se activó nada. Vuelve al panel para intentarlo otra vez."),
     TriangleAlert,
   ],
   cancelled: [
-    "Este pago ya no está vigente",
-    "Cambió el número de personas. Vuelve al panel para empezar otro.",
+    t("Este pago ya no está vigente"),
+    t("Cambió el número de personas. Vuelve al panel para empezar otro."),
     TriangleAlert,
   ],
-};
+});
 
 function Result({ status }) {
-  const [title, text, Icon] = RESULTS[status];
+  const [title, text, Icon] = results()[status];
   return (
     <>
       <span className="empty-icon">
@@ -41,17 +42,19 @@ function Pending({ order, reference, act, busy }) {
       </span>
       <h1>{money(order.amount, order.currency)}</h1>
       <p>{`${order.event} · ${order.business}`}</p>
-      <p>{`Sorteo para hasta ${order.people} personas.`}</p>
+      <p>
+        {t("Sorteo para hasta {people} personas.", { people: order.people })}
+      </p>
       <p className="test-banner">
-        <strong>PAGO DE PRUEBA.</strong> No se cobra dinero. Elige qué quieres
-        probar.
+        <strong>{t("PAGO DE PRUEBA.")}</strong>{" "}
+        {t("No se cobra dinero. Elige qué quieres probar.")}
       </p>
       <div className="button-row">
         <Button disabled={busy} onClick={() => settle(true)}>
-          Aprobar pago
+          {t("Aprobar pago")}
         </Button>
         <Button secondary disabled={busy} onClick={() => settle(false)}>
-          Rechazar pago
+          {t("Rechazar pago")}
         </Button>
       </div>
     </>
@@ -86,7 +89,7 @@ export default function Payment({ reference }) {
         )}
       </Frame>
       <p className="payment-back">
-        <a href="/">Volver al panel</a>
+        <a href="/">{t("Volver al panel")}</a>
       </p>
     </>
   );

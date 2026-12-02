@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Gift,
+  Globe,
   Heart,
   LogOut,
   RefreshCw,
@@ -12,6 +13,7 @@ import {
 import { MadeBy } from "./Ikoodev";
 import { Brand, Button, Confirmation, GiftArt } from "./shared";
 import { showTheme } from "./themes";
+import { LANGUAGES, setLanguage, t, useLanguage } from "./i18n";
 
 function Notice({ notice, close }) {
   if (!notice) return null;
@@ -21,7 +23,7 @@ function Notice({ notice, close }) {
       role={notice.error ? "alert" : "status"}
     >
       <span>{notice.text}</span>
-      <button aria-label="Cerrar mensaje" onClick={close}>
+      <button aria-label={t("Cerrar mensaje")} onClick={close}>
         <X size={18} />
       </button>
     </div>
@@ -32,9 +34,9 @@ function Loading({ server }) {
   return (
     <div className="loading-page">
       <Brand />
-      <p>Preparando un poquito de magia…</p>
+      <p>{t("Preparando un poquito de magia…")}</p>
       <Button secondary disabled={server.busy} onClick={server.refresh}>
-        Volver a intentar
+        {t("Volver a intentar")}
       </Button>
     </div>
   );
@@ -47,7 +49,7 @@ export function Frame({ server, children }) {
   return (
     <>
       <a className="skip-link" href="#main">
-        Saltar al contenido
+        {t("Saltar al contenido")}
       </a>
       <Notice notice={server.notice} close={server.closeNotice} />
       {server.data ? children(server.data) : <Loading server={server} />}
@@ -58,6 +60,25 @@ export function Frame({ server, children }) {
         confirm={server.confirm}
       />
     </>
+  );
+}
+
+function LanguageSelect() {
+  return (
+    <label className="language">
+      <Globe size={16} aria-hidden="true" />
+      <select
+        aria-label={t("Idioma")}
+        value={useLanguage()}
+        onChange={(e) => setLanguage(e.target.value)}
+      >
+        {Object.entries(LANGUAGES).map(([code, { name }]) => (
+          <option key={code} value={code}>
+            {name}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
 
@@ -88,7 +109,7 @@ export function Shell({ server, event, who, role, pages, logout }) {
       <aside className="sidebar">
         <Brand />
         <div className="sidebar-label">{event.business.toUpperCase()}</div>
-        <nav aria-label="Navegación principal">
+        <nav aria-label={t("Navegación principal")}>
           {pages
             .filter((item) => !item.corner)
             .map((item) => (
@@ -122,8 +143,8 @@ export function Shell({ server, event, who, role, pages, logout }) {
             ))}
           <button
             className="icon-button"
-            aria-label="Cerrar sesión"
-            title="Cerrar sesión"
+            aria-label={t("Cerrar sesión")}
+            title={t("Cerrar sesión")}
             disabled={server.busy}
             onClick={logout}
           >
@@ -137,13 +158,14 @@ export function Shell({ server, event, who, role, pages, logout }) {
             <span className="status-dot" />
             {event.name}
           </span>
+          <LanguageSelect />
           <button
             className="refresh"
             disabled={server.busy}
             onClick={server.refresh}
           >
             <RefreshCw size={15} />
-            <span>Actualizar</span>
+            <span>{t("Actualizar")}</span>
           </button>
         </header>
         <main className="main-content" id="main">
@@ -163,6 +185,7 @@ export function Outside({ title, text, place, children }) {
     <div className="auth-page">
       <header className="auth-header">
         <Brand />
+        <LanguageSelect />
       </header>
       <main className="auth-layout" id="main">
         <section className="auth-story">
@@ -171,13 +194,13 @@ export function Outside({ title, text, place, children }) {
           <GiftArt />
           <div className="story-bottom">
             <span>
-              <Gift size={17} /> Amigo secreto
+              <Gift size={17} /> {t("Amigo secreto")}
             </span>
             <span>
-              <Heart size={17} /> Buenos deseos
+              <Heart size={17} /> {t("Buenos deseos")}
             </span>
             <span>
-              <Sparkles size={17} /> Tu equipo
+              <Sparkles size={17} /> {t("Tu equipo")}
             </span>
           </div>
         </section>
@@ -209,7 +232,7 @@ export function OutsideForm({
     <>
       {back && (
         <button className="back-link" onClick={back}>
-          <ArrowLeft size={15} /> Volver
+          <ArrowLeft size={15} /> {t("Volver")}
         </button>
       )}
       <h2>{title}</h2>

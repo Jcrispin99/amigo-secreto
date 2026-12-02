@@ -5,6 +5,7 @@ import {
   Gift,
   Sparkles,
 } from "lucide-react";
+import { locale, t } from "./i18n";
 
 export function Brand() {
   return (
@@ -13,8 +14,9 @@ export function Brand() {
         <Gift size={23} />
       </span>
       <span>
-        amigo secreto<span className="brand-dot">.</span>
-        <small>POR IKOODEV</small>
+        {t("amigo secreto")}
+        <span className="brand-dot">.</span>
+        <small>{t("POR IKOODEV")}</small>
       </span>
     </div>
   );
@@ -22,14 +24,15 @@ export function Brand() {
 
 /** An amount with the symbol of its currency. */
 export function money(amount, currency) {
-  return new Intl.NumberFormat("es-PE", { style: "currency", currency }).format(
-    amount,
-  );
+  return new Intl.NumberFormat(locale(), {
+    style: "currency",
+    currency,
+  }).format(amount);
 }
 
 export function dateLabel(date) {
-  if (!date) return "Por confirmar";
-  return new Intl.DateTimeFormat("es", {
+  if (!date) return t("Por confirmar");
+  return new Intl.DateTimeFormat(locale(), {
     day: "numeric",
     month: "long",
     timeZone: "UTC",
@@ -46,7 +49,7 @@ export function PinField({ label, name, isNew = false }) {
       inputMode="numeric"
       autoComplete={isNew ? "new-password" : "current-password"}
       pattern="[0-9]{6}"
-      title="6 números"
+      title={t("6 números")}
       maxLength={6}
       required
     />
@@ -128,13 +131,13 @@ export function GiftLinks({ gifts, currency }) {
             <img
               className="gift-thumb"
               src={gift.image}
-              alt={`Imagen de ${gift.title}`}
+              alt={t("Imagen de {title}", { title: gift.title })}
               loading="lazy"
             />
           )}
           <div>
             <h3>{gift.title}</h3>
-            <p>{gift.description || "Un detalle elegido con ilusión."}</p>
+            <p>{gift.description || t("Un detalle elegido con ilusión.")}</p>
             {gift.price && (
               <strong className="gift-price">
                 {money(gift.price, currency)}
@@ -147,7 +150,7 @@ export function GiftLinks({ gifts, currency }) {
               target="_blank"
               rel="noopener noreferrer"
               className="external"
-              aria-label={`Ver ${gift.title}`}
+              aria-label={t("Ver {title}", { title: gift.title })}
             >
               <ArrowUpRight size={20} />
             </a>
@@ -180,10 +183,10 @@ export function Confirmation({ dialog, busy, close, confirm }) {
         <p>{dialog.message}</p>
         <div className="button-row">
           <Button secondary disabled={busy} onClick={close} autoFocus>
-            Cancelar
+            {t("Cancelar")}
           </Button>
           <Button disabled={busy} onClick={confirm}>
-            {busy ? "Procesando…" : "Confirmar"}
+            {busy ? t("Procesando…") : t("Confirmar")}
           </Button>
         </div>
       </section>

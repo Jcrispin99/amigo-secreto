@@ -20,12 +20,13 @@ import {
   money,
 } from "./shared";
 import useServer from "./useServer";
+import { t } from "./i18n";
 
 function CodeField() {
   return (
     <>
       <Field
-        label="Tu código"
+        label={t("Tu código")}
         name="code"
         autoComplete="username"
         autoCapitalize="characters"
@@ -34,7 +35,7 @@ function CodeField() {
         required
       />
       <p className="small-note" id="code-help">
-        El de trabajador, o un apodo que recuerdes.
+        {t("El de trabajador, o un apodo que recuerdes.")}
       </p>
     </>
   );
@@ -48,64 +49,68 @@ function Entry({ invitation, invite, server }) {
   if (mode === "register")
     return (
       <OutsideForm
-        title="Inscríbete"
-        text="Tu organizador confirmará tu inscripción."
-        submit="Listo, inscribirme"
+        title={t("Inscríbete")}
+        text={t("Tu organizador confirmará tu inscripción.")}
+        submit={t("Listo, inscribirme")}
         busy={busy}
         back={back}
         send={(values) => act("participant/register", { invite, ...values })}
       >
         <CodeField />
         <Field
-          label="Nombres"
+          label={t("Nombres")}
           name="first_name"
           autoComplete="given-name"
           maxLength={80}
           required
         />
         <Field
-          label="Apellidos"
+          label={t("Apellidos")}
           name="last_name"
           autoComplete="family-name"
           maxLength={80}
           required
         />
-        <PinField label="Clave de 6 números" name="pin" isNew />
+        <PinField label={t("Clave de 6 números")} name="pin" isNew />
         <p className="small-note">
-          La usarás para volver a entrar. No uses la de tu banco.
+          {t("La usarás para volver a entrar. No uses la de tu banco.")}
         </p>
       </OutsideForm>
     );
   if (mode === "login")
     return (
       <OutsideForm
-        title="Bienvenido de nuevo"
-        text="Entra con tu código y tu clave."
-        submit="Entrar"
+        title={t("Bienvenido de nuevo")}
+        text={t("Entra con tu código y tu clave.")}
+        submit={t("Entrar")}
         busy={busy}
         back={back}
         send={(values) => act("participant/login", { invite, ...values })}
       >
         <CodeField />
-        <PinField label="Clave de 6 números" name="pin" />
+        <PinField label={t("Clave de 6 números")} name="pin" />
         <p className="small-note">
-          ¿Olvidaste tu clave? Pide una nueva a tu organizador.
+          {t("¿Olvidaste tu clave? Pide una nueva a tu organizador.")}
         </p>
       </OutsideForm>
     );
   return (
     <>
       <h2>{invitation.event}</h2>
-      <p>Cuenta qué te gustaría recibir y descubre a quién sorprender.</p>
+      <p>
+        {t("Cuenta qué te gustaría recibir y descubre a quién sorprender.")}
+      </p>
       <Button disabled={!open} onClick={() => setMode("register")}>
-        Inscribirme
+        {t("Inscribirme")}
       </Button>
       <Button secondary onClick={() => setMode("login")}>
-        Ya me inscribí
+        {t("Ya me inscribí")}
       </Button>
       {!open && (
         <p className="small-note">
-          Las inscripciones están cerradas. Si ya te inscribiste, puedes entrar.
+          {t(
+            "Las inscripciones están cerradas. Si ya te inscribiste, puedes entrar.",
+          )}
         </p>
       )}
     </>
@@ -115,16 +120,16 @@ function Entry({ invitation, invite, server }) {
 function ChangePin({ act, busy }) {
   return (
     <OutsideForm
-      title="Elige tu clave"
-      text="Seis números que recuerdes y que nadie adivine."
-      submit="Guardar mi clave"
+      title={t("Elige tu clave")}
+      text={t("Seis números que recuerdes y que nadie adivine.")}
+      submit={t("Guardar mi clave")}
       busy={busy}
       send={(values) =>
-        act("participant/change-pin", values, "Tu clave cambió.")
+        act("participant/change-pin", values, t("Tu clave cambió."))
       }
     >
-      <PinField label="Clave actual" name="current_pin" />
-      <PinField label="Clave nueva" name="pin" isNew />
+      <PinField label={t("Clave actual")} name="current_pin" />
+      <PinField label={t("Clave nueva")} name="pin" isNew />
     </OutsideForm>
   );
 }
@@ -132,17 +137,19 @@ function ChangePin({ act, busy }) {
 function waitingReason({ me, gifts }) {
   if (!me.approved)
     return [
-      "Falta que te aprueben",
-      "Tu organizador revisará tu inscripción. Mientras tanto, escribe tus tres deseos.",
+      t("Falta que te aprueben"),
+      t(
+        "Tu organizador revisará tu inscripción. Mientras tanto, escribe tus tres deseos.",
+      ),
     ];
   if (gifts.length < 3)
     return [
-      "Completa tus tres regalos",
-      "Cuando tu lista esté completa, entrarás en el próximo sorteo.",
+      t("Completa tus tres regalos"),
+      t("Cuando tu lista esté completa, entrarás en el próximo sorteo."),
     ];
   return [
-    "Espera el sorteo",
-    "Tu lista está completa. Aquí verás a quién regalarle.",
+    t("Espera el sorteo"),
+    t("Tu lista está completa. Aquí verás a quién regalarle."),
   ];
 }
 
@@ -152,9 +159,9 @@ function Waiting({ state }) {
     <>
       <PageTitle
         eyebrow={state.event.business.toUpperCase()}
-        title={`Hola, ${state.me.name.split(" ")[0]} ✧`}
+        title={t("Hola, {name} ✧", { name: state.me.name.split(" ")[0] })}
       >
-        Cuenta qué te gustaría recibir. Tu amigo secreto elegirá uno.
+        {t("Cuenta qué te gustaría recibir. Tu amigo secreto elegirá uno.")}
       </PageTitle>
       <div className="info-strip status-strip">
         <LockKeyhole size={20} aria-hidden="true" />
@@ -173,12 +180,15 @@ function Recipient({ recipient, event }) {
       <span className="empty-icon">
         <Gift size={34} />
       </span>
-      <span className="eyebrow">TE TOCA SORPRENDER A</span>
+      <span className="eyebrow">{t("TE TOCA SORPRENDER A")}</span>
       <h1>{recipient.name}</h1>
-      <p>Estas son sus tres ideas. Elige una y guarda el secreto.</p>
+      <p>{t("Estas son sus tres ideas. Elige una y guarda el secreto.")}</p>
       <GiftLinks gifts={recipient.gifts} currency={event.currency} />
       <p className="small-note">
-        {`Presupuesto: ${money(event.budget, event.currency)} · Entrega: ${dateLabel(event.date)}`}
+        {t("Presupuesto: {amount} · Entrega: {date}", {
+          amount: money(event.budget, event.currency),
+          date: dateLabel(event.date),
+        })}
       </p>
     </section>
   );
@@ -205,7 +215,7 @@ function Inside({ state, server }) {
   const { act, busy } = server;
   const changePin = {
     id: "pin",
-    label: "Mi clave",
+    label: t("Mi clave"),
     icon: KeyRound,
     corner: true,
     draw: () => (
@@ -217,13 +227,13 @@ function Inside({ state, server }) {
   const pages = [
     {
       id: "friend",
-      label: "Mi amigo secreto",
+      label: t("Mi amigo secreto"),
       icon: HeartHandshake,
       draw: () => <SecretFriend state={state} act={act} busy={busy} />,
     },
     {
       id: "awards",
-      label: "Los más",
+      label: t("Los más"),
       icon: Award,
       draw: () => <Ballot state={state} server={server} />,
     },
@@ -235,7 +245,7 @@ function Inside({ state, server }) {
       server={server}
       event={state.event}
       who={state.me.name}
-      role="Participante"
+      role={t("Participante")}
       pages={state.me.must_change_pin ? [changePin] : pages}
       logout={() => act("participant/logout", {})}
     />
@@ -260,8 +270,10 @@ export default function Participant({ invite }) {
           <Inside state={state} server={server} />
         ) : (
           <Outside
-            title={`${invitation.business} te invita`}
-            text="Un regalo pensado con cariño. Un compañero por sorprender."
+            title={t("{business} te invita", { business: invitation.business })}
+            text={t(
+              "Un regalo pensado con cariño. Un compañero por sorprender.",
+            )}
             place="invitacion"
           >
             <Entry invitation={invitation} invite={invite} server={server} />

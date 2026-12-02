@@ -66,7 +66,7 @@ async function confirm(page) {
 }
 
 async function newPerson(browser) {
-  return (await browser.newContext()).newPage();
+  return (await browser.newContext({ locale: "es-PE" })).newPage();
 }
 
 async function fitsPhone(page, name) {
@@ -304,4 +304,39 @@ test("the organizer chooses a design and everyone sees it", async ({
   }
   await fitsPhone(page, "diseno-selector");
   await fitsPhone(ana, "diseno-noche-dentro");
+});
+
+test("each visitor reads their language and can choose another", async ({
+  browser,
+  page,
+}) => {
+  const link = await registerBusiness(page, "Hotel", "hotel@example.com");
+  const abroad = await browser.newContext({ locale: "pt-BR" });
+  const visitor = await abroad.newPage();
+  await visitor.goto(link);
+  await expect(
+    visitor.getByRole("heading", { name: "Hotel convida você" }),
+  ).toBeVisible();
+  await fitsPhone(visitor, "idioma-portugues");
+  await button(visitor, "Já me inscrevi").click();
+  await visitor.getByLabel("Seu código").fill("ana");
+  await visitor.getByLabel("Senha de 6 números").fill(PIN);
+  await button(visitor, "Entrar").click();
+  await expect(visitor.getByRole("alert")).toContainText("não conferem");
+
+  await page.getByLabel("Idioma").selectOption("en");
+  await expect(
+    page.getByRole("heading", { name: "Hello, Hotel" }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Hello, Hotel" }),
+  ).toBeVisible();
+  await button(page, "Event").click();
+  await expect(page.getByLabel("Currency")).toContainText("PEN · Peruvian Sol");
+  await fitsPhone(page, "idioma-ingles");
+  for (const name of ["Home", "Team", "Draw", "The most"]) {
+    await button(page, name).click();
+    await fitsPhone(page, `idioma-ingles-${name}`);
+  }
 });

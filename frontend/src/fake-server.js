@@ -42,10 +42,7 @@ export function organizerState(changes = {}) {
   return {
     event: EVENT,
     invite: "codigo123",
-    currencies: [
-      ["PEN", "Soles (Perú)"],
-      ["USD", "Dólares (EE. UU.)"],
-    ],
+    currencies: ["PEN", "USD"],
     roster: [
       {
         id: 1,

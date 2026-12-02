@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { openSession, request } from "./api";
-
-const OFFLINE = "No pudimos conectar. Revisa tu internet e intenta de nuevo.";
+import { t } from "./i18n";
 
 /** Loads a screen's data and sends its actions, one at a time. `load` gives the data from the session. */
 export default function useServer(load) {
@@ -21,7 +20,12 @@ export default function useServer(load) {
     try {
       return await task();
     } catch (error) {
-      setNotice({ error: true, text: error.status ? error.message : OFFLINE });
+      setNotice({
+        error: true,
+        text: error.status
+          ? error.message
+          : t("No pudimos conectar. Revisa tu internet e intenta de nuevo."),
+      });
       return null;
     } finally {
       setBusy(false);

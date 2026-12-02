@@ -1,16 +1,16 @@
+import { locale } from "./i18n";
+
 let csrfToken = "";
 
 export async function request(path, data) {
-  const options = { credentials: "same-origin" };
+  const headers = { "Accept-Language": locale() };
+  const options = { credentials: "same-origin", headers };
   if (data !== undefined) {
     const upload = data instanceof FormData;
-    Object.assign(options, {
-      method: "POST",
-      headers: upload
-        ? { "X-CSRFToken": csrfToken }
-        : { "Content-Type": "application/json", "X-CSRFToken": csrfToken },
-      body: upload ? data : JSON.stringify(data),
-    });
+    headers["X-CSRFToken"] = csrfToken;
+    if (!upload) headers["Content-Type"] = "application/json";
+    options.method = "POST";
+    options.body = upload ? data : JSON.stringify(data);
   }
   const response = await fetch(`/api/${path}`, options);
   const result = await response.json();

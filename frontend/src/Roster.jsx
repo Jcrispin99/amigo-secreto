@@ -1,11 +1,12 @@
 import { Users } from "lucide-react";
 import { Badge, PageTitle } from "./shared";
+import { t } from "./i18n";
 
 function drawStatus(person) {
-  if (!person.approved) return { label: "Por aprobar", muted: true };
-  if (person.drawn) return { label: "En el sorteo", muted: false };
-  if (person.gift_count < 3) return { label: "Faltan regalos", muted: true };
-  return { label: "Lista para sortear", muted: false };
+  if (!person.approved) return { label: t("Por aprobar"), muted: true };
+  if (person.drawn) return { label: t("En el sorteo"), muted: false };
+  if (person.gift_count < 3) return { label: t("Faltan regalos"), muted: true };
+  return { label: t("Lista para sortear"), muted: false };
 }
 
 function Row({ person, act, ask, busy }) {
@@ -14,27 +15,29 @@ function Row({ person, act, ask, busy }) {
     act(
       "organizer/approve",
       { id: person.id, approved: !person.approved },
-      person.approved ? "Aprobación retirada." : "Persona aprobada.",
+      person.approved ? t("Aprobación retirada.") : t("Persona aprobada."),
     );
   const reject = () =>
     ask({
-      title: `¿Rechazar a ${person.name}?`,
-      message:
+      title: t("¿Rechazar a {name}?", { name: person.name }),
+      message: t(
         "Se borrará su inscripción y sus regalos. Podrá inscribirse otra vez.",
+      ),
       action: () =>
-        act("organizer/reject", { id: person.id }, "Inscripción rechazada."),
+        act("organizer/reject", { id: person.id }, t("Inscripción rechazada.")),
     });
   const resetPin = () =>
     ask({
-      title: `¿Dar una clave nueva a ${person.name}?`,
-      message:
+      title: t("¿Dar una clave nueva a {name}?", { name: person.name }),
+      message: t(
         "Su clave actual dejará de funcionar. Verás una clave temporal para entregarle en privado.",
+      ),
       action: () =>
-        act(
-          "organizer/reset-pin",
-          { id: person.id },
-          ({ pin }) =>
-            `Clave temporal de ${person.name}: ${pin}. Entrégasela en privado; al entrar elegirá la suya.`,
+        act("organizer/reset-pin", { id: person.id }, ({ pin }) =>
+          t(
+            "Clave temporal de {name}: {pin}. Entrégasela en privado; al entrar elegirá la suya.",
+            { name: person.name, pin },
+          ),
         ),
     });
   return (
@@ -43,7 +46,9 @@ function Row({ person, act, ask, busy }) {
         <strong>{person.name}</strong>
         <small>{person.code}</small>
       </td>
-      <td>{person.gift_count}/3</td>
+      <td>
+        {person.gift_count}/3 <span className="phone-only">{t("regalos")}</span>
+      </td>
       <td>
         <Badge muted={status.muted}>{status.label}</Badge>
       </td>
@@ -53,10 +58,10 @@ function Row({ person, act, ask, busy }) {
           disabled={busy || person.drawn}
           onClick={approve}
         >
-          {person.approved ? "Retirar aprobación" : "Aprobar"}
+          {person.approved ? t("Retirar aprobación") : t("Aprobar")}
         </button>
         <button className="table-action" disabled={busy} onClick={resetPin}>
-          Nueva clave
+          {t("Nueva clave")}
         </button>
         {!person.approved && (
           <button
@@ -64,7 +69,7 @@ function Row({ person, act, ask, busy }) {
             disabled={busy}
             onClick={reject}
           >
-            Rechazar
+            {t("Rechazar")}
           </button>
         )}
       </td>
@@ -75,13 +80,13 @@ function Row({ person, act, ask, busy }) {
 export default function Roster({ roster, act, ask, busy }) {
   return (
     <>
-      <PageTitle eyebrow="QUIÉNES PARTICIPAN" title="Equipo">
-        Aprueba solo a quienes reconozcas.
+      <PageTitle eyebrow={t("QUIÉNES PARTICIPAN")} title={t("Equipo")}>
+        {t("Aprueba solo a quienes reconozcas.")}
       </PageTitle>
       <section className="card">
         <div className="section-heading">
           <h2>
-            <Users size={20} /> Inscritos
+            <Users size={20} /> {t("Inscritos")}
           </h2>
           <Badge>{roster.length}</Badge>
         </div>
@@ -89,10 +94,10 @@ export default function Roster({ roster, act, ask, busy }) {
           <table>
             <thead>
               <tr>
-                <th>Persona</th>
-                <th>Regalos</th>
-                <th>Estado</th>
-                <th>Acción</th>
+                <th>{t("Persona")}</th>
+                <th>{t("Regalos")}</th>
+                <th>{t("Estado")}</th>
+                <th>{t("Acción")}</th>
               </tr>
             </thead>
             <tbody>
@@ -109,7 +114,7 @@ export default function Roster({ roster, act, ask, busy }) {
           </table>
           {roster.length === 0 && (
             <p className="small-note">
-              Todavía no hay inscritos. Comparte tu enlace de invitación.
+              {t("Todavía no hay inscritos. Comparte tu enlace de invitación.")}
             </p>
           )}
         </div>

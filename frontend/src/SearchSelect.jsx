@@ -1,11 +1,12 @@
 import { useId, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
+import { t } from "./i18n";
 
 function normalized(value) {
   return value
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
-    .toLocaleLowerCase("es")
+    .toLowerCase()
     .trim();
 }
 
@@ -105,7 +106,7 @@ export default function SearchSelect({
           }
           autoComplete="off"
           disabled={disabled}
-          placeholder="Escribe para buscar y seleccionar…"
+          placeholder={t("Escribe para buscar y seleccionar…")}
           value={query ?? selectedLabel(options, value)}
           onChange={change}
           onFocus={() => {
@@ -128,7 +129,7 @@ export default function SearchSelect({
           <button
             type="button"
             className="search-clear"
-            aria-label={`Limpiar ${label}`}
+            aria-label={t("Limpiar {label}", { label })}
             disabled={disabled}
             onMouseDown={(event) => event.preventDefault()}
             onClick={clear}
@@ -148,7 +149,7 @@ export default function SearchSelect({
           />
           {matches.length === 0 && (
             <p className="search-empty" role="status">
-              No hay coincidencias.
+              {t("No hay coincidencias.")}
             </p>
           )}
         </div>

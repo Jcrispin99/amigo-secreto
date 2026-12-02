@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Check, Gift } from "lucide-react";
 import { Button, Field, dateLabel, money } from "./shared";
+import { t } from "./i18n";
 
 function editableGift(gift = {}) {
   return {
@@ -40,11 +41,11 @@ function ImagePicker({ gift, index, update }) {
         <img
           className="gift-thumb large"
           src={gift.image}
-          alt={`Imagen de ${gift.title}`}
+          alt={t("Imagen de {title}", { title: gift.title })}
         />
       )}
       <label className="field">
-        <span>{`Imagen del regalo ${number} (opcional)`}</span>
+        <span>{t("Imagen del regalo {number} (opcional)", { number })}</span>
         <input
           type="file"
           accept="image/jpeg,image/png,image/webp"
@@ -53,8 +54,8 @@ function ImagePicker({ gift, index, update }) {
       </label>
       <p className="small-note">
         {gift.file
-          ? `Nueva imagen: ${gift.file.name}`
-          : "JPG, PNG o WebP · máximo 5 MB"}
+          ? t("Nueva imagen: {name}", { name: gift.file.name })
+          : t("JPG, PNG o WebP · máximo 5 MB")}
       </p>
       {gift.image && (
         <label className="check-field">
@@ -63,7 +64,7 @@ function ImagePicker({ gift, index, update }) {
             checked={gift.remove_image}
             onChange={(e) => update(index, "remove_image", e.target.checked)}
           />
-          <span>{`Quitar imagen del regalo ${number}`}</span>
+          <span>{t("Quitar imagen del regalo {number}", { number })}</span>
         </label>
       )}
     </div>
@@ -75,22 +76,22 @@ function GiftEditor({ gift, index, update, currency }) {
     <section className="card gift-editor">
       <div className="gift-editor-heading">
         <span className="number">0{index + 1}</span>
-        <span>UN DESEO</span>
+        <span>{t("UN DESEO")}</span>
         <Gift size={22} />
       </div>
       <Field
-        label={`Regalo ${index + 1}`}
-        placeholder="Ese libro que tanto quieres…"
+        label={t("Regalo {number}", { number: index + 1 })}
+        placeholder={t("Ese libro que tanto quieres…")}
         value={gift.title}
         onChange={(e) => update(index, "title", e.target.value)}
         maxLength={100}
       />
       <label className="field">
         <span>
-          Unos detalles <small>opcional</small>
+          {t("Unos detalles")} <small>{t("opcional")}</small>
         </span>
         <textarea
-          placeholder="Color, talla, modelo o lo que quieras contar"
+          placeholder={t("Color, talla, modelo o lo que quieras contar")}
           value={gift.description}
           onChange={(e) => update(index, "description", e.target.value)}
           maxLength={300}
@@ -98,7 +99,9 @@ function GiftEditor({ gift, index, update, currency }) {
         />
       </label>
       <Field
-        label={`Enlace del regalo ${index + 1} (opcional)`}
+        label={t("Enlace del regalo {number} (opcional)", {
+          number: index + 1,
+        })}
         type="url"
         placeholder="https://tienda.com/tu-regalo"
         value={gift.url}
@@ -106,13 +109,16 @@ function GiftEditor({ gift, index, update, currency }) {
         maxLength={1000}
       />
       <Field
-        label={`Monto del regalo ${index + 1} en ${currency} (opcional)`}
+        label={t("Monto del regalo {number} en {currency} (opcional)", {
+          number: index + 1,
+          currency,
+        })}
         type="number"
         min="0"
         max="999999.99"
         step="0.01"
         inputMode="decimal"
-        placeholder="Ej. 45.90"
+        placeholder={t("Ej. 45.90")}
         value={gift.price}
         onChange={(e) => update(index, "price", e.target.value)}
       />
@@ -140,13 +146,16 @@ export default function Gifts({ state, act, busy }) {
     await act(
       "participant/gifts",
       giftUpload(gifts),
-      "Tus regalos quedaron guardados.",
+      t("Tus regalos quedaron guardados."),
     );
   }
   return (
     <form onSubmit={save}>
       <p className="small-note budget-note">
-        {`Presupuesto sugerido: ${money(state.event.budget, currency)} · Entrega: ${dateLabel(state.event.date)}`}
+        {t("Presupuesto sugerido: {amount} · Entrega: {date}", {
+          amount: money(state.event.budget, currency),
+          date: dateLabel(state.event.date),
+        })}
       </p>
       <div className="gift-grid">
         {gifts.map((gift, index) => (
@@ -161,11 +170,14 @@ export default function Gifts({ state, act, busy }) {
       </div>
       <div className="save-bar">
         <p>
-          {`Llevas ${state.gifts.length} de 3 regalos guardados. Podrás editar tu lista hasta que entres al sorteo.`}
+          {t(
+            "Llevas {n} de 3 regalos guardados. Podrás editar tu lista hasta que entres al sorteo.",
+            { n: state.gifts.length },
+          )}
         </p>
         <Button disabled={busy} type="submit">
           <Check size={18} />
-          {busy ? "Guardando…" : "Guardar mis regalos"}
+          {busy ? t("Guardando…") : t("Guardar mis regalos")}
         </Button>
       </div>
     </form>

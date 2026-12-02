@@ -2,8 +2,9 @@ import { useState } from "react";
 import { Award, LockKeyhole, Trophy } from "lucide-react";
 import SearchSelect from "./SearchSelect";
 import { Badge, Button, Empty, Field, PageTitle } from "./shared";
+import { plural, t } from "./i18n";
 
-const voteCount = (votes) => `${votes} ${votes === 1 ? "voto" : "votos"}`;
+const voteCount = (votes) => plural(votes, "{n} voto", "{n} votos");
 
 function CategoryForm({ submit, send, busy }) {
   async function submitted(e) {
@@ -14,9 +15,9 @@ function CategoryForm({ submit, send, busy }) {
   return (
     <form className="card category-form" onSubmit={submitted}>
       <Field
-        label="Nueva categoría"
+        label={t("Nueva categoría")}
         name="title"
-        placeholder="Ej. El más dormilón"
+        placeholder={t("Ej. El más dormilón")}
         maxLength={80}
         required
       />
@@ -28,13 +29,14 @@ function CategoryForm({ submit, send, busy }) {
 }
 
 function Results({ results }) {
-  if (!results.length) return <p className="small-note">Nadie votó aquí.</p>;
+  if (!results.length)
+    return <p className="small-note">{t("Nadie votó aquí.")}</p>;
   return (
     <ol className="results">
       {results.map(({ name, votes, winner }, index) => (
         <li key={index} className={winner ? "winner" : ""}>
           {winner && (
-            <span title="Ganó">
+            <span title={t("Ganó")}>
               <Trophy size={17} aria-hidden="true" />
             </span>
           )}
@@ -62,7 +64,11 @@ function CategoryCard({ category, badge, children }) {
 function Vote({ category, colleagues, act, ask, busy }) {
   const [chosen, setChosen] = useState("");
   if (category.my_vote)
-    return <p className="my-vote">{`Votaste por ${category.my_vote}`}</p>;
+    return (
+      <p className="my-vote">
+        {t("Votaste por {name}", { name: category.my_vote })}
+      </p>
+    );
   const options = colleagues.map(({ id, name }) => ({
     value: String(id),
     label: name,
@@ -70,26 +76,26 @@ function Vote({ category, colleagues, act, ask, busy }) {
   const nominee = colleagues.find(({ id }) => String(id) === chosen);
   const vote = () =>
     ask({
-      title: `¿Votar por ${nominee.name}?`,
-      message: `${category.title}. Tu voto es definitivo.`,
+      title: t("¿Votar por {name}?", { name: nominee.name }),
+      message: t("{title}. Tu voto es definitivo.", { title: category.title }),
       action: () =>
         act(
           "participant/vote",
           { category_id: category.id, nominee_id: nominee.id },
-          "Voto guardado.",
+          t("Voto guardado."),
         ),
     });
   return (
     <div className="vote">
       <SearchSelect
-        label="Elige a una persona"
+        label={t("Elige a una persona")}
         options={options}
         value={chosen}
         onChange={setChosen}
         disabled={busy}
       />
       <Button disabled={busy || !nominee} onClick={vote}>
-        Votar
+        {t("Votar")}
       </Button>
     </div>
   );
@@ -98,8 +104,10 @@ function Vote({ category, colleagues, act, ask, busy }) {
 function NoCategories() {
   return (
     <section className="card">
-      <Empty icon={Award} title="Todavía no hay categorías">
-        El más dormilón, el más empeñoso, el más alegre… ¡Empieza con una!
+      <Empty icon={Award} title={t("Todavía no hay categorías")}>
+        {t(
+          "El más dormilón, el más empeñoso, el más alegre… ¡Empieza con una!",
+        )}
       </Empty>
     </section>
   );
@@ -113,26 +121,26 @@ export function Ballot({ state, server }) {
     act(
       "participant/propose",
       values,
-      "Propuesta enviada. Tu organizador la revisará.",
+      t("Propuesta enviada. Tu organizador la revisará."),
     );
   if (!state.me.approved)
     return (
       <section className="card">
-        <Empty icon={LockKeyhole} title="Falta que te aprueben">
-          Después podrás proponer y votar.
+        <Empty icon={LockKeyhole} title={t("Falta que te aprueben")}>
+          {t("Después podrás proponer y votar.")}
         </Empty>
       </section>
     );
   return (
     <>
-      <PageTitle eyebrow="DIVIÉRTETE CON TU EQUIPO" title="Los más">
+      <PageTitle eyebrow={t("DIVIÉRTETE CON TU EQUIPO")} title={t("Los más")}>
         {published
-          ? "¡Estos son los ganadores!"
-          : "Propón una categoría y vota. Tienes un solo voto en cada una."}
+          ? t("¡Estos son los ganadores!")
+          : t("Propón una categoría y vota. Tienes un solo voto en cada una.")}
       </PageTitle>
       <div className="awards">
         {!published && (
-          <CategoryForm submit="Proponer" send={propose} busy={busy} />
+          <CategoryForm submit={t("Proponer")} send={propose} busy={busy} />
         )}
         {categories.length === 0 && <NoCategories />}
         {categories.map((category) => (
@@ -156,28 +164,30 @@ function Review({ category, act, ask, busy }) {
     act(
       "organizer/approve-category",
       { id: category.id },
-      "Categoría aprobada. Tu equipo ya puede votar.",
+      t("Categoría aprobada. Tu equipo ya puede votar."),
     );
   const remove = () =>
     ask({
-      title: `¿Quitar «${category.title}»?`,
-      message: `Se borrará la categoría y sus votos (${voteCount(category.votes)}).`,
+      title: t("¿Quitar «{title}»?", { title: category.title }),
+      message: t("Se borrará la categoría y sus votos ({votes}).", {
+        votes: voteCount(category.votes),
+      }),
       action: () =>
         act(
           "organizer/remove-category",
           { id: category.id },
-          "Categoría quitada.",
+          t("Categoría quitada."),
         ),
     });
   return (
     <div className="button-row">
       {!category.approved && (
         <Button disabled={busy} onClick={approve}>
-          Aprobar
+          {t("Aprobar")}
         </Button>
       )}
       <Button secondary disabled={busy} onClick={remove}>
-        Quitar
+        {t("Quitar")}
       </Button>
     </div>
   );
@@ -186,18 +196,19 @@ function Review({ category, act, ask, busy }) {
 function Publish({ categories, act, ask, busy }) {
   const publish = () =>
     ask({
-      title: "¿Publicar los resultados?",
-      message:
+      title: t("¿Publicar los resultados?"),
+      message: t(
         "Todos verán quién ganó. Ya no se podrá proponer ni votar. Se borran las propuestas sin aprobar.",
+      ),
       action: () =>
-        act("organizer/publish-awards", {}, "¡Resultados publicados!"),
+        act("organizer/publish-awards", {}, t("¡Resultados publicados!")),
     });
   return (
     <Button
       disabled={busy || !categories.some(({ approved }) => approved)}
       onClick={publish}
     >
-      <Trophy size={17} aria-hidden="true" /> Publicar resultados
+      <Trophy size={17} aria-hidden="true" /> {t("Publicar resultados")}
     </Button>
   );
 }
@@ -206,22 +217,28 @@ function Publish({ categories, act, ask, busy }) {
 export function AwardsBoard({ awards, act, ask, busy }) {
   const { published, categories } = awards;
   const add = (values) =>
-    act("organizer/add-category", values, "Categoría agregada.");
+    act("organizer/add-category", values, t("Categoría agregada."));
   return (
     <>
-      <PageTitle eyebrow="DIVIERTE A TU EQUIPO" title="Los más">
+      <PageTitle eyebrow={t("DIVIERTE A TU EQUIPO")} title={t("Los más")}>
         {published
-          ? "Los resultados ya se publicaron."
-          : "Tu equipo propone, tú apruebas y todos votan. Nadie ve quién votó por quién."}
+          ? t("Los resultados ya se publicaron.")
+          : t(
+              "Tu equipo propone, tú apruebas y todos votan. Nadie ve quién votó por quién.",
+            )}
       </PageTitle>
       <div className="awards">
-        {!published && <CategoryForm submit="Agregar" send={add} busy={busy} />}
+        {!published && (
+          <CategoryForm submit={t("Agregar")} send={add} busy={busy} />
+        )}
         {categories.length === 0 && <NoCategories />}
         {categories.map((category) => (
           <CategoryCard
             key={category.id}
             category={category}
-            badge={!category.approved && <Badge muted>Por aprobar</Badge>}
+            badge={
+              !category.approved && <Badge muted>{t("Por aprobar")}</Badge>
+            }
           >
             <Review category={category} act={act} ask={ask} busy={busy} />
           </CategoryCard>

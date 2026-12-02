@@ -3,6 +3,7 @@ import { CreditCard, Shuffle } from "lucide-react";
 import { IkoodevLink } from "./Ikoodev";
 import SearchSelect from "./SearchSelect";
 import { Badge, Button, PageTitle, money } from "./shared";
+import { plural, t } from "./i18n";
 
 const MIN_ROUND = 4;
 
@@ -15,27 +16,33 @@ export function drawSummary(roster) {
   };
 }
 
-const RULE_FORMS = [
+const ruleForms = () => [
   {
     kind: "avoid",
-    title: "No deben tocarse",
-    first: "Primera persona",
-    second: "Segunda persona",
-    hint: "Ninguna de las dos le regalará a la otra.",
+    title: t("No deben tocarse"),
+    first: t("Primera persona"),
+    second: t("Segunda persona"),
+    hint: t("Ninguna de las dos le regalará a la otra."),
   },
   {
     kind: "force",
-    title: "Debe regalarle a",
-    first: "Quién regala",
-    second: "A quién le regala",
-    hint: "Se cumple en la ronda en que ambas personas estén listas.",
+    title: t("Debe regalarle a"),
+    first: t("Quién regala"),
+    second: t("A quién le regala"),
+    hint: t("Se cumple en la ronda en que ambas personas estén listas."),
   },
 ];
 
 function ruleText(rule) {
   return rule.kind === "avoid"
-    ? `${rule.giver.name} y ${rule.receiver.name} no deben tocarse`
-    : `${rule.giver.name} debe regalarle a ${rule.receiver.name}`;
+    ? t("{giver} y {receiver} no deben tocarse", {
+        giver: rule.giver.name,
+        receiver: rule.receiver.name,
+      })
+    : t("{giver} debe regalarle a {receiver}", {
+        giver: rule.giver.name,
+        receiver: rule.receiver.name,
+      });
 }
 
 function RuleForm({ form, people, act, busy }) {
@@ -52,7 +59,7 @@ function RuleForm({ form, people, act, busy }) {
       giver_id: Number(first),
       receiver_id: Number(second),
     };
-    if (await act("organizer/add-rule", rule, "Regla guardada.")) {
+    if (await act("organizer/add-rule", rule, t("Regla guardada."))) {
       setFirst("");
       setSecond("");
     }
@@ -76,7 +83,7 @@ function RuleForm({ form, people, act, busy }) {
         disabled={busy}
       />
       <Button secondary type="submit" disabled={busy || !first || !second}>
-        Agregar regla
+        {t("Agregar regla")}
       </Button>
     </form>
   );
@@ -86,7 +93,7 @@ function RuleList({ rules, act, busy }) {
   if (!rules.length)
     return (
       <p className="small-note">
-        Sin reglas: el sorteo será totalmente al azar.
+        {t("Sin reglas: el sorteo será totalmente al azar.")}
       </p>
     );
   return (
@@ -97,12 +104,12 @@ function RuleList({ rules, act, busy }) {
           <button
             className="table-action danger"
             disabled={busy}
-            aria-label={`Quitar regla: ${ruleText(rule)}`}
+            aria-label={t("Quitar regla: {rule}", { rule: ruleText(rule) })}
             onClick={() =>
-              act("organizer/remove-rule", { id: rule.id }, "Regla quitada.")
+              act("organizer/remove-rule", { id: rule.id }, t("Regla quitada."))
             }
           >
-            Quitar
+            {t("Quitar")}
           </button>
         </li>
       ))}
@@ -115,7 +122,7 @@ function DraftPairs({ draft }) {
   return (
     <>
       <button className="text-link" onClick={() => setVisible(!visible)}>
-        {visible ? "Ocultar parejas" : "Ver parejas"}
+        {visible ? t("Ocultar parejas") : t("Ver parejas")}
       </button>
       {visible && (
         <ol className="draft-pairs">
@@ -133,17 +140,20 @@ function Draft({ draft, ready, act, ask, busy }) {
     act(
       "organizer/draw-preview",
       {},
-      "Borrador listo. Revísalo antes de publicar.",
+      t("Borrador listo. Revísalo antes de publicar."),
     );
   function publish() {
     ask({
-      title: "¿Publicar el sorteo?",
-      message: `Se publicarán ${draft.length} asignaciones y cada persona verá a quién regalarle. Las parejas publicadas son definitivas.`,
+      title: t("¿Publicar el sorteo?"),
+      message: t(
+        "Se publicarán {n} asignaciones y cada persona verá a quién regalarle. Las parejas publicadas son definitivas.",
+        { n: draft.length },
+      ),
       action: () =>
         act(
           "organizer/draw-publish",
           {},
-          "¡Sorteo publicado! Cada persona ya puede ver a su amigo secreto.",
+          t("¡Sorteo publicado! Cada persona ya puede ver a su amigo secreto."),
         ),
     });
   }
@@ -152,27 +162,32 @@ function Draft({ draft, ready, act, ask, busy }) {
       <div className="draft">
         {ready < MIN_ROUND && (
           <p className="small-note">
-            {`Hay ${ready} ${ready === 1 ? "persona lista" : "personas listas"}. Se necesitan ${MIN_ROUND} para sortear.`}
+            {plural(
+              ready,
+              "Hay {n} persona lista. Se necesitan {needed} para sortear.",
+              "Hay {n} personas listas. Se necesitan {needed} para sortear.",
+              { needed: MIN_ROUND },
+            )}
           </p>
         )}
         <Button disabled={busy || ready < MIN_ROUND} onClick={preview}>
-          <Shuffle size={17} /> Previsualizar sorteo
+          <Shuffle size={17} /> {t("Previsualizar sorteo")}
         </Button>
       </div>
     );
   return (
     <div className="draft">
       <p>
-        <strong>{`Borrador con ${draft.length} personas.`}</strong> Nadie más lo
-        ve hasta que lo publiques.
+        <strong>{t("Borrador con {n} personas.", { n: draft.length })}</strong>{" "}
+        {t("Nadie más lo ve hasta que lo publiques.")}
       </p>
       <DraftPairs draft={draft} />
       <div className="button-row">
         <Button secondary disabled={busy} onClick={preview}>
-          <Shuffle size={17} /> Volver a sortear
+          <Shuffle size={17} /> {t("Volver a sortear")}
         </Button>
         <Button disabled={busy} onClick={publish}>
-          Publicar sorteo
+          {t("Publicar sorteo")}
         </Button>
       </div>
     </div>
@@ -188,16 +203,22 @@ function Payment({ billing, act, busy }) {
   return (
     <div className="draft">
       <p>
-        <strong>{`Tu grupo tiene ${billing.people} personas.`}</strong>{" "}
-        {`Gratis es hasta ${billing.free}. El plan Pro cubre hasta ${people}.`}
+        <strong>
+          {t("Tu grupo tiene {people} personas.", { people: billing.people })}
+        </strong>{" "}
+        {t("Gratis es hasta {free}. El plan Pro cubre hasta {people}.", {
+          free: billing.free,
+          people,
+        })}
       </p>
       {billing.test && (
         <p className="small-note">
-          Es un pago de prueba: no se cobra dinero de verdad.
+          {t("Es un pago de prueba: no se cobra dinero de verdad.")}
         </p>
       )}
       <Button disabled={busy} onClick={pay}>
-        <CreditCard size={17} /> {`Pagar ${money(amount, currency)}`}
+        <CreditCard size={17} />{" "}
+        {t("Pagar {amount}", { amount: money(amount, currency) })}
       </Button>
     </div>
   );
@@ -207,9 +228,10 @@ function NextStep({ state, ready, act, ask, busy }) {
   if (state.billing.too_big)
     return (
       <p className="draft">
-        {`Son ${state.billing.people} personas. `}
-        <IkoodevLink place="grupo-grande">Escríbenos</IkoodevLink>
-        {" para darte un precio."}
+        {t("Son {people} personas.", { people: state.billing.people })}{" "}
+        <IkoodevLink place="grupo-grande">
+          {t("Escríbenos para darte un precio")}
+        </IkoodevLink>
       </p>
     );
   if (state.billing.due)
@@ -224,26 +246,27 @@ export default function DrawPlanner({ state, act, ask, busy }) {
   const { ready } = drawSummary(state.roster);
   return (
     <>
-      <PageTitle eyebrow="EL GRAN MOMENTO" title="El sorteo">
-        Revisa el borrador con calma y publícalo cuando estés conforme. Lo
-        publicado ya no cambia.
+      <PageTitle eyebrow={t("EL GRAN MOMENTO")} title={t("El sorteo")}>
+        {t(
+          "Revisa el borrador con calma y publícalo cuando estés conforme. Lo publicado ya no cambia.",
+        )}
       </PageTitle>
       <section className="card draw-planner">
         <div className="section-heading">
           <h2>
-            <Shuffle size={20} /> Sortear
+            <Shuffle size={20} /> {t("Sortear")}
           </h2>
-          <Badge>{`${ready} listos`}</Badge>
+          <Badge>{t("{n} listos", { n: ready })}</Badge>
         </div>
         <NextStep state={state} ready={ready} act={act} ask={ask} busy={busy} />
       </section>
       <section className="card draw-planner">
         <div className="section-heading">
-          <h2>Reglas (opcional)</h2>
+          <h2>{t("Reglas (opcional)")}</h2>
         </div>
         <RuleList rules={state.rules} act={act} busy={busy} />
         <div className="rule-grid">
-          {RULE_FORMS.map((form) => (
+          {ruleForms().map((form) => (
             <RuleForm
               key={form.kind}
               form={form}

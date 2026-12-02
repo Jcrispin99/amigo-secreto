@@ -1312,7 +1312,6 @@ td small {
   }
   .auth-story > p {
     font-size: 13px;
-    max-width: 190px;
   }
   .auth-card h2 {
     font-size: 29px;
@@ -1571,9 +1570,6 @@ a.button {
     padding: 0;
     border: 0;
   }
-  td:nth-child(2)::after {
-    content: " regalos";
-  }
   td:last-child {
     grid-column: 1 / -1;
     display: flex;
@@ -1769,4 +1765,39 @@ a.button {
 }
 .art-moon {
   display: var(--moon);
+}
+
+@media (min-width: 581px) {
+  .phone-only {
+    display: none;
+  }
+}
+
+.language {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+.language select {
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  min-height: 40px;
+  padding: 6px 8px;
+  font-size: 13px;
+}
+.topbar > .language {
+  margin-left: auto;
+}
+
+@media (max-width: 580px) {
+  .auth-header > .brand {
+    font-size: 21px;
+  }
+  .auth-header .brand-icon {
+    width: 36px;
+    height: 36px;
+  }
 }

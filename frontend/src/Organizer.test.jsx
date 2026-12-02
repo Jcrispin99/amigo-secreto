@@ -220,7 +220,7 @@ it("explains when a group is bigger than every plan", async () => {
     }),
   );
   await goTo("Sorteo");
-  expect(screen.getByRole("link", { name: "Escríbenos" })).toHaveAttribute(
+  expect(screen.getByRole("link", { name: /^Escríbenos/ })).toHaveAttribute(
     "href",
     "https://ikoodev.com/?utm_source=amigo-secreto&utm_medium=grupo-grande",
   );
