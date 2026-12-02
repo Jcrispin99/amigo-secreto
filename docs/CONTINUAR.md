@@ -18,7 +18,7 @@ Nace de una app ya terminada para un solo negocio: `../ikoo-navideño`, commit `
 | Qué se paga exactamente | Ver el borrador **y** publicar | Si ver las parejas fuera gratis, podrían copiarlas y no pagar |
 | Forma de pago inicial | Yape o transferencia; el dueño la aprueba | No hay que esperar a una pasarela |
 | Precio | Gratis hasta 5, S/ 49 hasta 30, S/ 99 hasta 100 | Hipótesis sin validar |
-| Cómo vuelve a entrar un trabajador | DNI y una clave de 6 números que él elige | El DNI solo no es seguro, y enviar mensajes cuesta |
+| Cómo vuelve a entrar un trabajador | DNI y una clave de 6 números que él elige. **Ya está hecho así** | El DNI solo no es seguro, y enviar mensajes cuesta |
 | Personas por ronda | 4 como mínimo | Con 2 o 3 se deduce quién regala |
 | Nombre, dominio y servidor | Por definir | El servidor actual es compartido y tiene poco espacio |
 
@@ -28,16 +28,30 @@ Nace de una app ya terminada para un solo negocio: `../ikoo-navideño`, commit `
 - Tablas de participantes, regalos, reglas, borrador, sorteo y premios.
 - Algoritmo del sorteo y tratamiento de imágenes, copiados del proyecto anterior.
 
-Todavía **no hay pantallas ni direcciones web**.
+- **Etapa 1, Entrada (solo el servidor).** Direcciones web, todas bajo `/api/`:
+  - Cualquiera: `session`, `invitation`.
+  - Organizador: `organizer/register`, `login`, `logout`, `state`, `reset-pin`.
+  - Participante: `participant/register`, `login`, `logout`, `state`, `change-pin`.
+
+Todavía **no hay pantallas**.
+
+### Cómo funciona la entrada
+- Al registrarse un negocio se crean juntos su cuenta, su negocio y un evento. Si algo falla, no queda nada.
+- El organizador ve su evento más nuevo. Elegir entre varios eventos queda para después.
+- No se aceptan claves fáciles: repetidas, seguidas o que sean parte del DNI.
+- Cinco fallos seguidos: espera de 15 minutos. Luego 30. Luego siempre 60. Vale también para la contraseña del organizador.
+- Acertar o reiniciar la clave borra la cuenta de fallos.
+- Reiniciar da una clave temporal que el organizador entrega a la persona. Cierra sus sesiones abiertas.
+- `change-pin` devuelve el error en vez de lanzarlo. Si lo lanzara, se perdería la cuenta del fallo.
 
 ## Qué sigue, en orden
-1. **Entrada.** Registro del negocio; enlace de invitación; registro del trabajador; clave con límite de intentos; el organizador puede reiniciarla.
-2. **Inscritos y regalos.** Aprobar o rechazar; de 1 a 3 regalos, con enlace, monto e imagen.
+1. ~~**Entrada.**~~ Hecha.
+2. **Inscritos y regalos.** Aprobar o rechazar; abrir o cerrar inscripciones; datos del evento; de 1 a 3 regalos, con enlace, monto e imagen. Quien tenga clave temporal no debe poder hacer nada hasta cambiarla (`must_change_pin` ya lo avisa, falta impedirlo).
 3. **Sorteo.** Reglas, borrador y publicación por rondas. Las parejas publicadas no cambian.
 4. **Pago.** Pedido, comprobante, aprobación del dueño y bloqueo del borrador mientras no se pague. Aprobar dos veces no debe cobrar ni activar dos veces.
 5. **Pantallas.** Adaptar `../ikoo-navideño/frontend`.
 6. **Panel del dueño.** Negocios, pagos y soporte, sin ver parejas.
-7. **Publicar.** Servidor propio, copias fuera de él, imágenes privadas, términos y privacidad. Comprobar que el usuario de la base no sea superusuario ni tenga BYPASSRLS.
+7. **Publicar.** Servidor propio, copias fuera de él, imágenes privadas, términos y privacidad. Limitar en Nginx los registros por minuto, porque la app no guarda IP. Comprobar que el usuario de la base no sea superusuario ni tenga BYPASSRLS.
 8. **Después de diciembre.** Pasarela de pago, factura, correos, premios y otras fechas.
 
 Los premios y nominaciones pueden esperar a la etapa 8 si falta tiempo.
@@ -53,6 +67,7 @@ Los premios y nominaciones pueden esperar a la etapa 8 si falta tiempo.
 - **Negocio:** cliente de la plataforma. **Evento:** celebración de un negocio; es lo que se paga y lo que se mantiene separado.
 - **Organizador:** cuenta de un negocio. **Dueño:** administra la plataforma (`is_staff`).
 - **Participante:** persona inscrita en un evento. El mismo DNI puede estar en varios eventos.
+- **Clave:** 6 números con los que entra un participante. **Clave temporal:** la que da el organizador al reiniciar.
 - **Borrador:** ronda sin publicar. **Ronda:** círculo de personas que aún no tenían amigo secreto.
 
 ## Registro
@@ -62,3 +77,12 @@ Los premios y nominaciones pueden esperar a la etapa 8 si falta tiempo.
 - Pruebas de separación escritas antes que los modelos y vistas fallar.
 - Se quitaron 9 protecciones a propósito, una por una: las pruebas detectaron las 9.
 - La migración de candados se aplicó, se revirtió y se volvió a aplicar.
+
+### 2026-12-02 · Etapa 1, Entrada
+- Se arregló `requirements-quality.txt`: apuntaba a un archivo que no existe.
+- Se quitó `slug` de los negocios: nadie lo usaba.
+- Un solo límite de intentos para contraseñas y claves. Un correo o DNI desconocido responde igual que una clave mala y tarda lo mismo.
+- Prueba con 12 intentos al mismo tiempo: solo se revisan 5. Sin el bloqueo de fila se revisaban los 12.
+- Calidad: pasan las 98 pruebas y ejecutan todo el código. Ninguna función es demasiado compleja (CRAP máximo 8) y no hay código repetido.
+- Errores puestos a propósito: el programa (mutator) puso 44 y las pruebas vieron 42; los otros 2 ya se resolvieron. A mano se quitaron 20 protecciones y las pruebas vieron las 20.
+- Recorrido completo en un servidor real con base vacía: registro, invitación, inscripción, reinicio y sesión cerrada.
