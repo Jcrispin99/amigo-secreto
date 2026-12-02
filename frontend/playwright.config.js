@@ -11,8 +11,7 @@ export default defineConfig({
     locale: "es-PE",
     timezoneId: "America/Lima",
     viewport: { width: 1440, height: 1000 },
-    screenshot: "only-on-failure",
-    trace: "retain-on-failure",
+    trace: { mode: "retain-on-failure", screenshots: false },
   },
   webServer: {
     command:

@@ -77,12 +77,13 @@ async function fitsPhone(page, name) {
     () => document.documentElement.scrollWidth - window.innerWidth,
   );
   expect(extra, name).toBeLessThanOrEqual(0);
-  await page.screenshot({
-    path: `test-results/${name}-celular.png`,
-    fullPage: true,
-  });
+  const cut = await page.evaluate(() =>
+    [...document.querySelectorAll("button, nav")]
+      .filter((one) => one.scrollWidth > one.clientWidth + 1)
+      .map((one) => one.textContent),
+  );
+  expect(cut, name).toEqual([]);
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.screenshot({ path: `test-results/${name}-computadora.png` });
 }
 
 function seed(email, people) {
@@ -346,4 +347,28 @@ test("each visitor reads the language of their country and can choose another", 
     await button(page, name).click();
     await fitsPhone(page, `idioma-ingles-${name}`);
   }
+});
+
+test("every language fits on a phone", async ({ browser, page }) => {
+  const link = await registerBusiness(page, "Librería", "libros@example.com");
+  const ana = await newPerson(browser);
+  await join(ana, link, "emp-1", "Ana");
+  for (const [who, count] of [
+    [page, 5],
+    [ana, 2],
+  ])
+    for (const language of ["en", "pt", "fr", "it", "de", "es"]) {
+      await who.locator(".language-button").click();
+      await who.locator(".language-panel select").nth(1).selectOption(language);
+      await expect(who.locator("html")).toHaveAttribute(
+        "lang",
+        `${language}-PE`,
+      );
+      const tabs = who.locator(".nav-item");
+      await expect(tabs).toHaveCount(count);
+      for (let n = 0; n < count; n++) {
+        await tabs.nth(n).click();
+        await fitsPhone(who, `${language}-${n}`);
+      }
+    }
 });
