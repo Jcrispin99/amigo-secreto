@@ -18,6 +18,8 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 ROOT_URLCONF = "config.urls"
+PAGES = BASE_DIR / "frontend/dist"  # built by npm run build
+TEMPLATES = [{"BACKEND": "django.template.backends.django.DjangoTemplates", "DIRS": [PAGES]}]
 WSGI_APPLICATION = "config.wsgi.application"
 # The role must not be a superuser nor have BYPASSRLS: either would disable the separation between businesses.
 DATABASES = {"default": {
@@ -36,6 +38,7 @@ LANGUAGE_CODE = "es-pe"
 TIME_ZONE = "America/Lima"
 USE_TZ = True
 STATIC_URL = "/static/"
+STATICFILES_DIRS = [PAGES] if PAGES.exists() else []
 STATIC_ROOT = Path(os.getenv("DJANGO_STATIC_ROOT", str(BASE_DIR / "static")))
 MEDIA_ROOT = Path(os.getenv("DJANGO_MEDIA_ROOT", str(BASE_DIR / "media")))
 FILE_UPLOAD_PERMISSIONS = 0o600  # gift images are private: only the app reads them, after checking who asks
