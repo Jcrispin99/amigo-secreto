@@ -12,15 +12,17 @@ Nace de una app ya terminada para un solo negocio: `../ikoo-navideño`, commit `
 2. Se paga **al momento de sortear**.
 3. Los trabajadores entran con un **enlace de invitación** y se registran.
 4. Es para **cualquier país**: no se pide DNI. Cada persona entra con un **código** (el de trabajador o uno inventado) y una **clave** de 6 números.
+5. El sitio será **secretfriend.ikoodev.com**. Todavía no está publicado.
+6. El pago real se construye después. Por ahora hay un **pago de prueba**, porque primero se quiere probar.
 
 ## Propuesto, falta confirmar
 | Tema | Propuesta | Motivo |
 |---|---|---|
 | Qué se paga exactamente | Ver el borrador **y** publicar | Si ver las parejas fuera gratis, podrían copiarlas y no pagar |
-| Forma de pago inicial | Yape o transferencia; el dueño la aprueba. **En duda:** Yape solo sirve en Perú | No hay que esperar a una pasarela |
+| Forma de pago real | Por definir. Yape solo sirve en Perú | Primero se prueba con el pago de prueba |
 | Precio | Gratis hasta 5, S/ 49 hasta 30, S/ 99 hasta 100 | Hipótesis sin validar |
 | Personas por ronda | 4 como mínimo | Con 2 o 3 se deduce quién regala |
-| Nombre, dominio y servidor | Por definir | El servidor actual es compartido y tiene poco espacio |
+| Servidor | Por definir | El servidor actual es compartido y tiene poco espacio |
 
 ## Hecho
 - **Separación entre negocios dentro de PostgreSQL.** Sin abrir un evento no se lee ni escribe nada. Una fila no puede apuntar a otro evento.
@@ -28,12 +30,25 @@ Nace de una app ya terminada para un solo negocio: `../ikoo-navideño`, commit `
 - Tablas de participantes, regalos, reglas, borrador, sorteo y premios.
 - Algoritmo del sorteo y tratamiento de imágenes, copiados del proyecto anterior.
 
-- **Etapa 1, Entrada (solo el servidor).** Direcciones web, todas bajo `/api/`:
-  - Cualquiera: `session`, `invitation`.
-  - Organizador: `organizer/register`, `login`, `logout`, `state`, `reset-pin`.
-  - Participante: `participant/register`, `login`, `logout`, `state`, `change-pin`.
+- **Entrada, inscritos, regalos, sorteo, pago de prueba y pantallas.** Se puede probar completo: ver [README](../README.md).
 
-Todavía **no hay pantallas**.
+### Dónde está cada cosa
+- `business/`: cuentas, negocios, eventos, pedidos de pago (`payments.py`), límite de intentos (`attempts.py`).
+- `exchange/`: participantes (`services.py`), regalos (`gifts.py`), sorteo (`draw.py`), cobro según personas (`billing.py`), quién pregunta (`access.py`).
+- `frontend/src/`: `Organizer.jsx` (`/`), `Participant.jsx` (`/i/<código>`), `Payment.jsx` (`/pago/<referencia>`).
+
+### Cómo funciona el pago
+- Se cobra según las personas que entran: las ya sorteadas más las listas. Crecer solo cuesta la diferencia.
+- Previsualizar y publicar revisan el pago. Los precios son los propuestos, sin confirmar.
+- Un pedido nunca cambia de precio: si cambia, se reemplaza por otro. Repetir un resultado no cambia nada.
+- Un pago de prueba **deja de contar** si `TEST_PAYMENTS` está apagado. Por defecto está apagado en el sitio real.
+- La pasarela real llamará a `payments.settle`, igual que la página de prueba.
+
+### Otras decisiones
+- Los cambios de un evento se hacen de uno en uno (`access.locked`), sin impedir que la gente se inscriba.
+- Las imágenes son privadas: solo las abren su dueño y quien le regala. No hay `/media/`.
+- Los nombres del equipo se muestran solo a personas aprobadas, porque cualquiera con el enlace puede inscribirse.
+- Después de publicar, el organizador ya no ve las parejas. Antes sí, en el borrador.
 
 ### Cómo funciona la entrada
 - Al registrarse un negocio se crean juntos su cuenta, su negocio y un evento. Si algo falla, no queda nada.
@@ -46,19 +61,16 @@ Todavía **no hay pantallas**.
 - `change-pin` devuelve el error en vez de lanzarlo. Si lo lanzara, se perdería la cuenta del fallo.
 
 ## Qué sigue, en orden
-1. ~~**Entrada.**~~ Hecha.
-2. **Inscritos y regalos.** Aprobar o rechazar; abrir o cerrar inscripciones; datos del evento; de 1 a 3 regalos, con enlace, monto e imagen. Quien tenga clave temporal no debe poder hacer nada hasta cambiarla (`must_change_pin` ya lo avisa, falta impedirlo).
-3. **Sorteo.** Reglas, borrador y publicación por rondas. Las parejas publicadas no cambian.
-4. **Pago.** Pedido, comprobante, aprobación del dueño y bloqueo del borrador mientras no se pague. Aprobar dos veces no debe cobrar ni activar dos veces.
-5. **Pantallas.** Adaptar `../ikoo-navideño/frontend`.
-6. **Panel del dueño.** Negocios, pagos y soporte, sin ver parejas.
-7. **Publicar.** Servidor propio, copias fuera de él, imágenes privadas, términos y privacidad. Limitar en Nginx los registros por minuto, porque la app no guarda IP. Comprobar que el usuario de la base no sea superusuario ni tenga BYPASSRLS.
-8. **Después de diciembre.** Pasarela de pago, factura, correos, premios y otras fechas.
+1. **Probar.** El dueño lo prueba en su computadora y dice qué cambiar.
+2. **Confirmar** precios, mínimo de 4 personas y que el borrador también se paga.
+3. **Servidor de prueba** en secretfriend.ikoodev.com, con el pago de prueba. Preguntar antes. HTTPS, imágenes fuera de la carpeta pública, copias fuera del servidor, límite de registros por minuto en Nginx. Comprobar que el usuario de la base no sea superusuario ni tenga BYPASSRLS.
+4. **Pago real** y términos y privacidad.
+5. **Panel del dueño.** Negocios, pagos y soporte, sin ver parejas. Hoy una contraseña olvidada de organizador se cambia con `manage.py changepassword`.
+6. **Después de diciembre.** Pasarela de pago, factura, correos, premios y otras fechas.
 
-Los premios y nominaciones pueden esperar a la etapa 8 si falta tiempo.
+Los premios y nominaciones pueden esperar a la etapa 6 si falta tiempo.
 
 ## Falta para vender en otros países
-- **Moneda:** el monto no dice de qué moneda es. Elegirla por evento antes de hacer los regalos.
 - **Pago:** una pasarela que cobre desde otros países.
 - **Hora e idioma:** todo usa la hora de Lima y solo español.
 - **Factura:** `tax_id` solo admite 11 caracteres, como el RUC.
@@ -97,3 +109,12 @@ Los premios y nominaciones pueden esperar a la etapa 8 si falta tiempo.
 ### 2026-12-02 · Código en vez de DNI
 - El dueño decidió vender en cualquier país, así que se cambió el DNI por un código. Las pruebas se cambiaron primero y se vieron fallar.
 - Se guarda de una sola forma, para que «emp-1» y « EMP - 1» sean la misma persona.
+
+### 2026-12-02 · Recorrido completo con pago de prueba
+- Etapas de inscritos, regalos, sorteo, pago de prueba y pantallas. En cada una las pruebas se escribieron primero y se vieron fallar.
+- Calidad del servidor: 180 pruebas que ejecutan todo el código, CRAP máximo 7, sin código repetido. Mutator puso 76 errores y vio 71; los otros 5 se cubrieron y se comprobaron a mano.
+- Calidad de las pantallas: 38 pruebas, 97 % de las líneas, CRAP máximo 8.1. Mutator no se usó en las pantallas.
+- Tres recorridos en Chrome con servidor y base reales: pago, sorteo y amigo secreto; clave olvidada; un negocio no ve a otro.
+- Chrome descubrió un defecto: tras cambiar la clave temporal, la persona se quedaba en el formulario con las claves escritas. Corregido con prueba.
+- Se revisaron capturas de celular y computadora y se arreglaron cortes, textos encimados y letra pequeña.
+- Las letras ya no se piden a Google.

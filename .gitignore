@@ -11,3 +11,6 @@ frontend/dist/
 /media/
 .DS_Store
 .metrics/
+test-results/
+playwright-report/
+coverage/
