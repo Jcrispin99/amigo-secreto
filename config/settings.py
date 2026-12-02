@@ -35,7 +35,8 @@ AUTH_PASSWORD_VALIDATORS = [{"NAME": f"django.contrib.auth.password_validation.{
     "UserAttributeSimilarityValidator", "MinimumLengthValidator", "CommonPasswordValidator", "NumericPasswordValidator")]
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LANGUAGE_CODE = "es"  # the sentences are written in Spanish; locale/ has the others
-LANGUAGES = [("es", "Español"), ("en", "English"), ("pt-br", "Português")]
+LANGUAGES = [("es", "Español"), ("en", "English"), ("pt-br", "Português"),
+             ("fr", "Français"), ("it", "Italiano"), ("de", "Deutsch")]
 LOCALE_PATHS = [BASE_DIR / "locale"]
 TIME_ZONE = "America/Lima"
 USE_TZ = True

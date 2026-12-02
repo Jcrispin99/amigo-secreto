@@ -4,7 +4,14 @@ import { initReactI18next, useTranslation } from "react-i18next";
 import { COUNTRIES, countryHere, languageFor } from "./country";
 
 /** Spanish is the text written in the code; the others are translated in locales/. */
-export const LANGUAGES = { es: "Español", en: "English", pt: "Português" };
+export const LANGUAGES = {
+  es: "Español",
+  en: "English",
+  pt: "Português",
+  fr: "Français",
+  it: "Italiano",
+  de: "Deutsch",
+};
 const KEY = "locale";
 
 const load = (language) =>

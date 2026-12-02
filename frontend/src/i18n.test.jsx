@@ -4,9 +4,8 @@ import i18next from "i18next";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
-import en from "./locales/en.json";
-import pt from "./locales/pt.json";
 import {
+  LANGUAGES,
   currencyName,
   firstLocale,
   locale,
@@ -23,6 +22,11 @@ import {
   participantState,
 } from "./fake-server";
 import { dateLabel, money } from "./shared";
+
+const CATALOGS = Object.entries(
+  import.meta.glob("./locales/*.json", { import: "default", eager: true }),
+).map(([path, catalog]) => [path.match(/(\w+)\.json/)[1], catalog]);
+const { pt } = Object.fromEntries(CATALOGS);
 
 const FILES = readdirSync("src").filter(
   (name) => /\.jsx?$/.test(name) && !/test|fake-server|main/.test(name),
@@ -86,16 +90,27 @@ describe("the texts", () => {
 
   it("are all marked for translation", () => expect(loose).toEqual([]));
 
-  it.each([
-    ["English", en],
-    ["Portuguese", pt],
-  ])("are exactly the ones translated to %s", (_, catalog) => {
-    expect(Object.keys(catalog).sort()).toEqual(marked);
-    for (const [text, translated] of Object.entries(catalog)) {
-      expect(translated.trim(), text).not.toBe("");
-      expect(places(translated), text).toEqual(places(text));
-    }
-  });
+  it("have a translation for each language", () =>
+    expect(CATALOGS.map(([code]) => code)).toEqual(
+      Object.keys(LANGUAGES)
+        .filter((code) => code !== "es")
+        .sort(),
+    ));
+
+  it.each(CATALOGS)(
+    "are exactly the ones translated to %s",
+    (language, catalog) => {
+      expect(Object.keys(catalog).sort()).toEqual(marked);
+      const left = Object.entries(catalog).filter(
+        ([text, translated]) => text === translated && text.length > 20,
+      );
+      expect(left, language).toEqual([]);
+      for (const [text, translated] of Object.entries(catalog)) {
+        expect(translated.trim(), text).not.toBe("");
+        expect(places(translated), text).toEqual(places(text));
+      }
+    },
+  );
 });
 
 describe("the language", () => {
@@ -120,8 +135,13 @@ describe("the language", () => {
     ["Europe/Lisbon", "pt-PT"],
     ["Europe/London", "en-GB"],
     ["Asia/Kolkata", "en-IN"],
+    ["Europe/Paris", "fr-FR"],
+    ["Africa/Dakar", "fr-SN"],
+    ["Europe/Rome", "it-IT"],
+    ["Europe/Berlin", "de-DE"],
+    ["Europe/Vienna", "de-AT"],
   ])("is the one of the country: %s", (timeZone, expected) => {
-    expect(opens(timeZone, "fr-FR")).toBe(expected);
+    expect(opens(timeZone, "ja-JP")).toBe(expected);
     expect(opens(timeZone)).toBe(expected);
   });
 
@@ -129,6 +149,8 @@ describe("the language", () => {
     expect(opens("America/New_York", "fr", "es-MX", "en")).toBe("es-US");
     expect(opens("America/New_York", "pt-BR")).toBe("en-US");
     expect(opens("America/Puerto_Rico", "en-US")).toBe("en-PR");
+    expect(opens("America/Toronto", "fr-CA")).toBe("fr-CA");
+    expect(opens("Europe/Zurich", "it")).toBe("it-CH");
   });
 
   it("is the browser's, or English, where none of ours is spoken", () => {
@@ -139,7 +161,7 @@ describe("the language", () => {
   it("follows the browser's country when the time zone does not say it", () => {
     expect(opens("UTC", "es-MX")).toBe("es-MX");
     expect(opens("UTC", "pt")).toBe("pt-BR");
-    expect(opens(undefined, "fr")).toBe("en-FR");
+    expect(opens(undefined, "ja")).toBe("en-JP");
     expect(opens("UTC", "en-001")).toBe("en-US");
     expect(opens("UTC")).toBe("en-US");
   });
@@ -178,6 +200,9 @@ describe("the language", () => {
     expect(dateLabel("2026-12-23")).toBe("December 23");
     expect(dateLabel(null)).toBe("To be confirmed");
     expect(currencyName("EUR")).toBe("EUR · Euro");
+    await setLocale("fr-FR");
+    expect(plural(0, "{n} voto", "{n} votos")).toBe("0 vote");
+    expect(plural(2, "{n} voto", "{n} votos")).toBe("2 votes");
     await setLocale("pt-BR");
     expect(money("1234.5", "BRL")).toMatch(/R\$\s1\.234,50/);
     expect(dateLabel("2026-12-23")).toBe("23 de dezembro");
@@ -186,6 +211,8 @@ describe("the language", () => {
 
   it("writes amounts as the country does", async () => {
     expect(money("1234.5", "PEN")).toMatch(/S\/\s1,234\.50/);
+    await setLocale("de-CH");
+    expect(money("1234.5", "CHF")).toMatch(/CHF\s1’234\.50/);
     await setLocale("es-AR");
     expect(money("1234.5", "ARS")).toMatch(/\$\s1\.234,50/);
   });
@@ -202,16 +229,12 @@ describe("the language", () => {
     expect(t("Nota: uno. Dos")).toBe("Nota: uno. Dos");
   });
 
-  it.each([
-    ["en-US", en],
-    ["pt-PT", pt],
-    ["es-MX", {}],
-  ])(
+  it.each([["es", {}], ...CATALOGS])(
     "finds every text, and only asks for files that exist: %s",
     async (one, catalog) => {
       const failed = vi.fn();
       i18next.on("failedLoading", failed);
-      await setLocale(one);
+      await setLocale(`${one}-CH`);
       await startLanguage();
       for (const [text, translated] of Object.entries(catalog)) {
         const same = places(text).map((place) => [place.slice(1, -1), place]);
