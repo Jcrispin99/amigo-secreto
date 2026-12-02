@@ -42,6 +42,11 @@ class AttemptTests(TestCase):
         with self.later(minutes=15, seconds=1):
             self.assertIsNone(attempt(self.holder, SECRET))
 
+    def test_the_wait_ends_at_its_exact_moment(self):
+        self.miss(5)
+        with patch("business.attempts.timezone.now", return_value=self.holder.locked_until):
+            self.assertIsNone(attempt(self.holder, SECRET))
+
     def test_trying_while_waiting_does_not_make_the_wait_longer(self):
         self.miss(5)
         until = self.holder.locked_until

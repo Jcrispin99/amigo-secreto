@@ -12,7 +12,7 @@ def require(condition, message):
 
 
 def ok(data=None, status=200):
-    return JsonResponse(data or {"ok": True}, status=status)
+    return JsonResponse(data or {}, status=status)
 
 
 def refused(message, status=400):

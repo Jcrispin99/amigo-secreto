@@ -104,6 +104,12 @@ class EntryTests(EventCase):
         self.enter()
         self.assertNotEqual(self.client.session.session_key, before)
 
+    def test_the_form_token_is_renewed_on_entry(self):
+        self.get("session")
+        before = self.client.cookies["csrftoken"].value
+        self.enter()
+        self.assertNotEqual(self.client.cookies["csrftoken"].value, before)
+
     def test_entering_another_event_leaves_the_first(self):
         other = self.business(Client(), email="otra@example.com")
         self.joined(Client(), other, first_name="Otra")

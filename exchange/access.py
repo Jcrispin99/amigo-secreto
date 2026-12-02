@@ -19,7 +19,6 @@ def enter(request, participant):
 
 def leave(request):
     request.session.pop(KEY, None)
-    request.session.cycle_key()
 
 
 def signed_in(saved):
