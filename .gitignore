@@ -1,0 +1,13 @@
+.venv/
+.pgdata/
+.env
+__pycache__/
+*.py[cod]
+.coverage*
+target/
+node_modules/
+frontend/dist/
+/static/
+/media/
+.DS_Store
+.metrics/
