@@ -1,7 +1,7 @@
 from business.attempts import attempt
 from business.http import require
 from .models import Participant
-from .pins import is_easy
+from .pins import is_easy, random_pin
 from .scope import event_scope
 
 
@@ -36,3 +36,11 @@ def change_pin(participant, current_pin, pin):
     if problem is None:
         participant.set_pin(pin)
     return participant, problem
+
+
+def reset_pin(id):
+    """Returns a PIN the organizer hands over; whoever enters with it must choose their own."""
+    participant = Participant.objects.select_for_update().get(pk=id)
+    pin = random_pin(participant.document)
+    participant.set_pin(pin, temporary=True)
+    return pin

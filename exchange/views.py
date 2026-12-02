@@ -1,8 +1,8 @@
 from business.forms import validated
 from business.http import endpoint, ok, refused
 from . import forms, services
-from .access import enter, leave, participant_endpoint
-from .presentation import invitation_data, participant_state
+from .access import enter, leave, organizer_endpoint, participant_endpoint
+from .presentation import invitation_data, organizer_state, participant_state
 
 
 @endpoint("GET")
@@ -43,3 +43,13 @@ def change_pin(request, data, event, participant):
         return refused(problem)
     enter(request, participant)
     return ok()
+
+
+@organizer_endpoint("GET")
+def organizer(request, data, event):
+    return ok(organizer_state(event))
+
+
+@organizer_endpoint()
+def reset_pin(request, data, event):
+    return ok({"pin": services.reset_pin(**validated(forms.ParticipantForm, data))})

@@ -8,4 +8,6 @@ urlpatterns = [
     path("participant/logout", views.logout),
     path("participant/state", views.state),
     path("participant/change-pin", views.change_pin),
+    path("organizer/state", views.organizer),
+    path("organizer/reset-pin", views.reset_pin),
 ]

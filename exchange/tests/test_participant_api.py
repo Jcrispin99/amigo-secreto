@@ -2,7 +2,7 @@ from django.test import Client
 from business.models import Event
 from exchange.models import Participant
 from exchange.scope import event_scope
-from exchange.tests.api import ANA, PIN, EventCase
+from exchange.tests.api import PIN, EventCase
 
 NEW_PIN = "739158"
 

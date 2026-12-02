@@ -1,5 +1,6 @@
 """Who is asking, and which event that opens. The event comes from the session, never from the browser's data."""
 from functools import wraps
+from django.core.exceptions import PermissionDenied
 from django.middleware.csrf import rotate_token
 from django.utils.crypto import constant_time_compare
 from business.http import SignedOut, endpoint
@@ -39,5 +40,26 @@ def participant_endpoint(method="POST"):
             event = Event.objects.select_related("organization").get(pk=saved["event"])
             with event_scope(event):
                 return view(request, data, event, signed_in(saved))
+        return endpoint(method)(scoped)
+    return decorate
+
+
+def organized_event(user):
+    if not user.is_authenticated:
+        raise SignedOut
+    event = Event.objects.select_related("organization").filter(organization__members=user).order_by("-pk").first()
+    if event is None:
+        raise PermissionDenied("Tu cuenta no organiza ningún evento.")
+    return event
+
+
+def organizer_endpoint(method="POST"):
+    """The view runs with the newest event of the signed-in organizer open."""
+    def decorate(view):
+        @wraps(view)
+        def scoped(request, data):
+            event = organized_event(request.user)
+            with event_scope(event):
+                return view(request, data, event)
         return endpoint(method)(scoped)
     return decorate

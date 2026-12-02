@@ -36,6 +36,10 @@ class ChangePinForm(forms.Form):
     pin = digits_field("Clave", DIGITS)
 
 
+class ParticipantForm(forms.Form):
+    id = forms.IntegerField(label="Participante", min_value=1)
+
+
 def invited(form_type, data):
     """The event always comes from the invitation, apart from the rest of the form."""
     values = validated(form_type, data)
