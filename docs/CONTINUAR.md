@@ -112,6 +112,10 @@ Nace de una app ya terminada para un solo negocio: `../ikoo-navideño`, commit `
 1. **Probar.** El dueño lo prueba en su computadora y dice qué cambiar.
 2. **Confirmar** el mínimo de 4 personas por ronda, y revisar las traducciones con alguien que hable cada idioma.
 3. **Servidor de prueba** en secretfriend.ikoodev.com, con el pago de prueba. Preguntar antes. HTTPS, imágenes fuera de la carpeta pública, copias fuera del servidor, límite de registros por minuto en Nginx. Comprobar que el usuario de la base no sea superusuario ni tenga BYPASSRLS.
+   - El MCP de Hostinger ya está conectado en la computadora del dueño (2026-12-02). Sirve para VPS, firewall, copias y DNS. No ejecuta comandos ni copia archivos: para eso, SSH.
+   - Primer paso en un chat nuevo: **solo mirar** (qué VPS hay, espacio libre, dónde está el DNS de ikoodev.com y si ahí vive el proyecto antiguo). Luego proponer un plan y preguntar.
+   - Nunca por MCP sin permiso expreso: comprar, reinstalar, restaurar copias, crear una copia (borra la anterior) o cambiar la clave del servidor.
+   - Reparto propuesto: el dueño crea el repositorio **privado** y vacío en GitHub y pasa su dirección; Claude sube el código y prepara el servidor, preguntando antes de cada paso. El servidor lee GitHub con una llave de solo lectura.
 4. **Pago real** y términos y privacidad.
 5. **Panel del dueño.** Negocios, pagos y soporte, sin ver parejas. Hoy una contraseña olvidada de organizador se cambia con `manage.py changepassword`.
 6. **Después de diciembre.** Pasarela de pago, factura, correos y otras fechas.
