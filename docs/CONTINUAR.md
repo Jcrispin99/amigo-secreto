@@ -100,7 +100,7 @@ Nace de una app ya terminada para un solo negocio: `../ikoo-navideño`, commit `
 - `change-pin` devuelve el error en vez de lanzarlo. Si lo lanzara, se perdería la cuenta del fallo.
 
 ## Qué sigue, en orden
-0. **Panel del organizador.** El dueño quiere un estilo alegre. Elige entre las opciones del lienzo; luego se construye. Antes, leer el lienzo otra vez: puede haberlo editado.
+0. **Panel del organizador.** El dueño quiere un estilo alegre. Cuatro opciones en este lienzo privado: https://claude.ai/artifact/FxpWF1ao3eNeKJnmCmRDvx (A Mesa de regalos, B Tablero de juego, C Oficina de correos, D Fiesta chicha; cada una con Inicio, Equipo y Sorteo, en computadora y celular). Falta que elija. Antes de construir, leer el lienzo otra vez: puede haberlo editado. Otra idea por preguntar: que el panel tome solo el estilo que se eligió para los invitados.
 1. **Probar.** El dueño lo prueba en su computadora y dice qué cambiar.
 2. **Confirmar** el mínimo de 4 personas por ronda, y revisar las traducciones con alguien que hable cada idioma.
 3. **Servidor de prueba** en secretfriend.ikoodev.com, con el pago de prueba. Preguntar antes. HTTPS, imágenes fuera de la carpeta pública, copias fuera del servidor, límite de registros por minuto en Nginx. Comprobar que el usuario de la base no sea superusuario ni tenga BYPASSRLS.
