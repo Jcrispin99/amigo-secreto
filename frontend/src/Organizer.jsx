@@ -1,7 +1,6 @@
 import { useState } from "react";
 import {
   Award,
-  CalendarDays,
   Copy,
   Home as HomeIcon,
   MessageCircle,
@@ -11,12 +10,16 @@ import {
 } from "lucide-react";
 import { stateOf } from "./api";
 import { AwardsBoard } from "./Awards";
-import DrawPlanner, { drawSummary } from "./DrawPlanner";
-import { Frame, Outside, OutsideForm, Shell } from "./Layout";
+import DrawPlanner from "./DrawPlanner";
+import Facts from "./Facts";
+import { Board, Turn, positionText } from "./Journey";
+import { Frame, OutsideForm } from "./Layout";
 import { Promo } from "./Ikoodev";
 import Presentation from "./Presentation";
 import Roster from "./Roster";
-import { Badge, Button, Field, PageTitle, Step } from "./shared";
+import { Outside, Shell } from "./Shell";
+import { Badge, Button, Field, PageTitle } from "./shared";
+import { tally } from "./team";
 import useServer from "./useServer";
 import { currencyName, t } from "./i18n";
 
@@ -146,66 +149,24 @@ function Invitation({ invite, event, tell }) {
   );
 }
 
-function planText({ people, free, due, too_big }) {
-  if (due || too_big) return t("Tu grupo necesita el plan Pro");
-  if (people > free) return t("Plan Pro activo");
-  return t("Plan gratis · {people} de {free} personas", { people, free });
-}
-
 function Home({ state, server, navigate }) {
   const { roster, event } = state;
-  const { drawn, ready, missing } = drawSummary(roster);
-  const pending = roster.filter((person) => !person.approved).length;
   return (
     <>
-      <PageTitle
-        eyebrow={t("TU EVENTO")}
-        title={t("Hola, {business}", { business: event.business })}
-      >
-        {t("Sigue estos pasos para organizar tu amigo secreto.")}
+      <PageTitle title={t("Hola, {business}", { business: event.business })}>
+        {positionText(roster)}
       </PageTitle>
-      <p className="plan-note">
-        <Badge>{planText(state.billing)}</Badge>
-      </p>
       <div className="admin-stack">
-        <Invitation invite={state.invite} event={event} tell={server.tell} />
-        <section className="card journey">
-          <Step
-            number="1"
-            title={t("Comparte el enlace")}
-            done={roster.length > 0}
-          >
-            {t("{n} personas inscritas.", { n: roster.length })}
-          </Step>
-          <Step
-            number="2"
-            title={t("Aprueba a tu gente")}
-            done={roster.length > 0 && pending === 0}
-          >
-            {t("{pending} esperan tu aprobación.", { pending })}
-          </Step>
-          <Step
-            number="3"
-            title={t("Espera sus tres regalos")}
-            done={ready + drawn > 0 && missing === 0}
-          >
-            {t(
-              "{ready} listas para sortear · {missing} sin sus tres regalos.",
-              { ready, missing },
-            )}
-          </Step>
-          <Step number="4" title={t("Sortea")} done={drawn > 0}>
-            {t("{drawn} personas ya tienen amigo secreto.", { drawn })}
-          </Step>
-          <div className="button-row">
-            <Button secondary onClick={() => navigate("people")}>
-              {t("Ver inscritos")}
-            </Button>
-            <Button onClick={() => navigate("draw")}>
-              {t("Ir a sortear")}
-            </Button>
-          </div>
-        </section>
+        <Board roster={roster} />
+        <div className="two-cards">
+          <Turn
+            roster={roster}
+            act={server.act}
+            busy={server.busy}
+            navigate={navigate}
+          />
+          <Invitation invite={state.invite} event={event} tell={server.tell} />
+        </div>
         <Promo place="panel" />
       </div>
     </>
@@ -282,7 +243,6 @@ function Registration({ event, act, ask, busy }) {
     });
   return (
     <section className="card control-card">
-      <CalendarDays />
       <h2>{t("Inscripciones")}</h2>
       <Badge muted={!open}>{open ? t("Abiertas") : t("Cerradas")}</Badge>
       <div className="button-row">
@@ -315,6 +275,7 @@ function Panel({ state, server }) {
       id: "people",
       label: t("Equipo"),
       icon: Users,
+      waiting: tally(state.roster).wait,
       draw: () => (
         <Roster roster={state.roster} act={act} ask={ask} busy={busy} />
       ),
@@ -339,7 +300,7 @@ function Panel({ state, server }) {
       icon: Settings2,
       draw: () => (
         <>
-          <PageTitle eyebrow={t("TU EVENTO")} title={t("Evento")}>
+          <PageTitle title={t("Evento")}>
             {t("Estos datos los ve todo tu equipo.")}
           </PageTitle>
           <div className="admin-stack">
@@ -354,9 +315,7 @@ function Panel({ state, server }) {
   return (
     <Shell
       server={server}
-      event={state.event}
-      who={state.event.business}
-      role={t("Organizador")}
+      facts={<Facts event={state.event} billing={state.billing} />}
       pages={pages}
       logout={() => act("organizer/logout", {})}
     />

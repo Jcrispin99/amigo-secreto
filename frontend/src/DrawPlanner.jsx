@@ -2,19 +2,16 @@ import { useState } from "react";
 import { CreditCard, Shuffle } from "lucide-react";
 import { IkoodevLink } from "./Ikoodev";
 import SearchSelect from "./SearchSelect";
-import { Badge, Button, PageTitle, money } from "./shared";
+import Wheel from "./Wheel";
+import { calm } from "./designs/scenes";
+import { Button, PageTitle, money } from "./shared";
+import { MIN_ROUND, friendsText, kindOf, needText, tally } from "./team";
 import { plural, t } from "./i18n";
 
-const MIN_ROUND = 4;
+/** How long the wheel spins, in milliseconds. The style says the same. */
+const SPIN = 1700;
 
-export function drawSummary(roster) {
-  const pending = roster.filter((person) => person.approved && !person.drawn);
-  return {
-    drawn: roster.filter((person) => person.drawn).length,
-    ready: pending.filter((person) => person.gift_count === 3).length,
-    missing: pending.filter((person) => person.gift_count < 3).length,
-  };
-}
+const spun = () => new Promise((done) => setTimeout(done, calm() ? 0 : SPIN));
 
 const ruleForms = () => [
   {
@@ -117,31 +114,29 @@ function RuleList({ rules, act, busy }) {
   );
 }
 
-function DraftPairs({ draft }) {
-  const [visible, setVisible] = useState(false);
+function Pairs({ draft }) {
   return (
-    <>
-      <button className="text-link" onClick={() => setVisible(!visible)}>
-        {visible ? t("Ocultar parejas") : t("Ver parejas")}
-      </button>
-      {visible && (
-        <ol className="draft-pairs">
-          {draft.map(({ giver, receiver }) => (
-            <li key={giver.id}>{`${giver.name} → ${receiver.name}`}</li>
-          ))}
-        </ol>
-      )}
-    </>
+    <ol className="draft-pairs">
+      {draft.map(({ giver, receiver }) => (
+        <li key={giver.id}>{`${giver.name} → ${receiver.name}`}</li>
+      ))}
+    </ol>
   );
 }
 
-function Draft({ draft, ready, act, ask, busy }) {
-  const preview = () =>
-    act(
-      "organizer/draw-preview",
-      {},
-      t("Borrador listo. Revísalo antes de publicar."),
-    );
+function FirstDraft({ ready, preview, mixing, busy }) {
+  return (
+    <div className="draft">
+      {ready < MIN_ROUND && <p>{needText(ready)}</p>}
+      <Button disabled={busy || ready < MIN_ROUND} onClick={preview}>
+        <Shuffle size={17} aria-hidden="true" />{" "}
+        {mixing ? t("Mezclando nombres…") : t("Previsualizar sorteo")}
+      </Button>
+    </div>
+  );
+}
+
+function Draft({ draft, preview, pairs, act, ask, busy }) {
   function publish() {
     ask({
       title: t("¿Publicar el sorteo?"),
@@ -157,39 +152,23 @@ function Draft({ draft, ready, act, ask, busy }) {
         ),
     });
   }
-  if (!draft.length)
-    return (
-      <div className="draft">
-        {ready < MIN_ROUND && (
-          <p className="small-note">
-            {plural(
-              ready,
-              "Hay {n} persona lista. Se necesitan {needed} para sortear.",
-              "Hay {n} personas listas. Se necesitan {needed} para sortear.",
-              { needed: MIN_ROUND },
-            )}
-          </p>
-        )}
-        <Button disabled={busy || ready < MIN_ROUND} onClick={preview}>
-          <Shuffle size={17} /> {t("Previsualizar sorteo")}
-        </Button>
-      </div>
-    );
   return (
     <div className="draft">
       <p>
         <strong>{t("Borrador con {n} personas.", { n: draft.length })}</strong>{" "}
         {t("Nadie más lo ve hasta que lo publiques.")}
       </p>
-      <DraftPairs draft={draft} />
       <div className="button-row">
-        <Button secondary disabled={busy} onClick={preview}>
-          <Shuffle size={17} /> {t("Volver a sortear")}
-        </Button>
         <Button disabled={busy} onClick={publish}>
           {t("Publicar sorteo")}
         </Button>
+        <Button secondary disabled={busy} onClick={preview}>
+          <Shuffle size={17} aria-hidden="true" /> {t("Volver a sortear")}
+        </Button>
       </div>
+      <button className="text-link" onClick={pairs.toggle}>
+        {pairs.visible ? t("Ocultar parejas") : t("Ver parejas")}
+      </button>
     </div>
   );
 }
@@ -217,14 +196,14 @@ function Payment({ billing, act, busy }) {
         </p>
       )}
       <Button disabled={busy} onClick={pay}>
-        <CreditCard size={17} />{" "}
+        <CreditCard size={17} aria-hidden="true" />{" "}
         {t("Pagar {amount}", { amount: money(amount, currency) })}
       </Button>
     </div>
   );
 }
 
-function NextStep({ state, ready, act, ask, busy }) {
+function NextStep({ state, act, busy, ...props }) {
   if (state.billing.too_big)
     return (
       <p className="draft">
@@ -236,47 +215,83 @@ function NextStep({ state, ready, act, ask, busy }) {
     );
   if (state.billing.due)
     return <Payment billing={state.billing} act={act} busy={busy} />;
+  const Step = state.draft.length ? Draft : FirstDraft;
+  return <Step draft={state.draft} act={act} busy={busy} {...props} />;
+}
+
+function Rules({ state, act, busy }) {
+  const people = state.roster.filter((person) => !person.drawn);
   return (
-    <Draft draft={state.draft} ready={ready} act={act} ask={ask} busy={busy} />
+    <section className="card draw-rules">
+      <h2>{t("Reglas (opcional)")}</h2>
+      <RuleList rules={state.rules} act={act} busy={busy} />
+      {ruleForms().map((form) => (
+        <RuleForm
+          key={form.kind}
+          form={form}
+          people={people}
+          act={act}
+          busy={busy}
+        />
+      ))}
+    </section>
   );
 }
 
+/** Turns the wheel and then asks for a draft. */
+function useWheel(act) {
+  const [turns, setTurns] = useState(0);
+  const [mixing, setMixing] = useState(false);
+  async function preview() {
+    setTurns(turns + 1);
+    setMixing(true);
+    await spun();
+    await act(
+      "organizer/draw-preview",
+      {},
+      t("Borrador listo. Revísalo antes de publicar."),
+    );
+    setMixing(false);
+  }
+  return { turns, mixing, preview };
+}
+
 export default function DrawPlanner({ state, act, ask, busy }) {
-  const people = state.roster.filter((person) => !person.drawn);
-  const { ready } = drawSummary(state.roster);
+  const { draft, roster } = state;
+  const [visible, setVisible] = useState(false);
+  const { turns, mixing, preview } = useWheel(act);
+  const ready = roster.filter((person) => kindOf(person) === "ready");
+  const { drawn } = tally(roster);
+  const pairs = { visible, toggle: () => setVisible(!visible) };
   return (
-    <>
-      <PageTitle eyebrow={t("EL GRAN MOMENTO")} title={t("El sorteo")}>
-        {t(
-          "Revisa el borrador con calma y publícalo cuando estés conforme. Lo publicado ya no cambia.",
-        )}
-      </PageTitle>
-      <section className="card draw-planner">
-        <div className="section-heading">
-          <h2>
-            <Shuffle size={20} /> {t("Sortear")}
-          </h2>
-          <Badge>{t("{n} listos", { n: ready })}</Badge>
-        </div>
-        <NextStep state={state} ready={ready} act={act} ask={ask} busy={busy} />
+    <div className="draw">
+      <Wheel names={ready.map(({ name }) => name)} turns={turns} />
+      <section className="draw-now">
+        <PageTitle
+          title={
+            draft.length
+              ? t("Borrador listo")
+              : plural(ready.length, "{n} persona lista", "{n} personas listas")
+          }
+        >
+          {t(
+            "Revisa el borrador con calma y publícalo cuando estés conforme. Lo publicado ya no cambia.",
+          )}
+        </PageTitle>
+        {drawn > 0 && <p>{friendsText(drawn)}</p>}
+        <NextStep
+          state={state}
+          ready={ready.length}
+          preview={preview}
+          mixing={mixing}
+          pairs={pairs}
+          act={act}
+          ask={ask}
+          busy={busy || mixing}
+        />
       </section>
-      <section className="card draw-planner">
-        <div className="section-heading">
-          <h2>{t("Reglas (opcional)")}</h2>
-        </div>
-        <RuleList rules={state.rules} act={act} busy={busy} />
-        <div className="rule-grid">
-          {ruleForms().map((form) => (
-            <RuleForm
-              key={form.kind}
-              form={form}
-              people={people}
-              act={act}
-              busy={busy}
-            />
-          ))}
-        </div>
-      </section>
-    </>
+      <Rules state={state} act={act} busy={busy} />
+      {visible && <Pairs draft={draft} />}
+    </div>
   );
 }

@@ -86,6 +86,67 @@ async function fitsPhone(page, name) {
   await page.setViewportSize({ width: 1440, height: 1000 });
 }
 
+/** The texts that are hard to read: their colour is too like what is behind them. */
+function faint() {
+  const channels = (color) => color.match(/[\d.]+/g).map(Number);
+  const opaque = (color) => (channels(color)[3] ?? 1) > 0.6;
+  const light = (color) =>
+    channels(color)
+      .slice(0, 3)
+      .map((one) => one / 255)
+      .map((one) =>
+        one <= 0.04045 ? one / 12.92 : ((one + 0.055) / 1.055) ** 2.4,
+      )
+      .reduce((sum, one, at) => sum + one * [0.2126, 0.7152, 0.0722][at], 0);
+  const behind = (element, x, y) => {
+    for (const one of document.elementsFromPoint(x, y)) {
+      if (one !== element && element.contains(one)) continue;
+      const { fill, backgroundColor } = getComputedStyle(one);
+      const drawn = one instanceof SVGGeometryElement && fill !== "none";
+      const color = drawn ? fill : backgroundColor;
+      if (opaque(color)) return color;
+    }
+    return getComputedStyle(document.documentElement).backgroundColor;
+  };
+  const hard = [];
+  const screen = document.querySelector("[role=dialog]") ?? document.body;
+  for (const element of screen.querySelectorAll("*")) {
+    const own = [...element.childNodes].find(
+      (node) => node.nodeType === 3 && node.data.trim(),
+    );
+    if (!own || element.closest(".guest, .wheel, option, :disabled")) continue;
+    const range = document.createRange();
+    range.selectNodeContents(own);
+    const { left, top, width, height } = range.getBoundingClientRect();
+    if (!width) continue;
+    element.scrollIntoView({ block: "center" });
+    const at = range.getBoundingClientRect();
+    const back = behind(element, at.left + width / 2, at.top + height / 2);
+    const style = getComputedStyle(element);
+    const [low, high] = [light(style.color), light(back)].sort((a, b) => a - b);
+    const ratio = (high + 0.05) / (low + 0.05);
+    const needed = parseFloat(style.fontSize) >= 24 ? 3 : 4.5;
+    if (ratio < needed || parseFloat(style.fontSize) < 12)
+      hard.push(`${own.data.trim()} ${style.color} ${back} ${left} ${top}`);
+  }
+  return hard;
+}
+
+/** On a computer and on a phone. */
+async function canBeRead(page, name) {
+  const notice = button(page, "Cerrar mensaje");
+  if (await notice.isVisible()) await notice.click();
+  for (const width of [1440, 900, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.evaluate(faint), `${name} ${width}`).toEqual([]);
+    const extra = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(extra, `${name} ${width}`).toBeLessThanOrEqual(0);
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 });
+}
+
 function seed(email, people) {
   execFileSync(
     "../.venv/bin/python",
@@ -128,8 +189,8 @@ test("a business pays, draws and each person sees only their secret friend", asy
   seed("sol@example.com", "24");
   await button(page, "Actualizar").click();
   await button(page, "Equipo").click();
-  const row = page.getByRole("row", { name: /Ana Prueba/ });
-  await row.getByRole("button", { name: "Aprobar" }).click();
+  const row = page.locator(".player", { hasText: "Ana Prueba" });
+  await button(row, "Aprobar").click();
   await expect(row).toContainText("Lista para sortear");
   await fitsPhone(page, "equipo");
 
@@ -248,10 +309,10 @@ test("people propose and vote once, and winners appear when published", async ({
   seed("fer@example.com", "6");
   await button(page, "Actualizar").click();
   await button(page, "Equipo").click();
-  await page
-    .getByRole("row", { name: /Ana Prueba/ })
-    .getByRole("button", { name: "Aprobar" })
-    .click();
+  await button(
+    page.locator(".player", { hasText: "Ana Prueba" }),
+    "Aprobar",
+  ).click();
 
   await button(ana, "Actualizar").click();
   await ana.getByLabel("Nueva categoría").fill("El más dormilón");
@@ -436,4 +497,45 @@ test("every language fits on a phone", async ({ browser, page }) => {
         await fitsPhone(who, `${language}-${n}`);
       }
     }
+});
+
+test("everything in the panel can be read", async ({ browser, page }) => {
+  test.setTimeout(120000);
+  await page.goto("/");
+  await canBeRead(page, "entrada");
+  await button(page, "Ya tengo cuenta").click();
+  await canBeRead(page, "ingreso");
+  const link = await registerBusiness(page, "Vivero", "vivero@example.com");
+  await canBeRead(page, "casilla 1");
+  for (const name of ["Ana", "Luis"])
+    await join(await newPerson(browser), link, name, name);
+  await button(page, "Actualizar").click();
+  await expect(page.getByText("Vas por la casilla 2 de 4.")).toBeVisible();
+  await canBeRead(page, "casilla 2");
+  seed("vivero@example.com", "9");
+  await button(page, "Equipo").click();
+  await button(page, "Actualizar").click();
+  await canBeRead(page, "equipo");
+  await page.getByRole("button", { name: "Por aprobar 2" }).click();
+  await expect(page.locator(".player")).toHaveCount(2);
+  await button(page, "Los más").click();
+  await page.getByLabel("Nueva categoría").fill("El más alegre");
+  await button(page, "Agregar").click();
+  await canBeRead(page, "los más");
+  await button(page, "Evento").click();
+  await canBeRead(page, "evento");
+  await button(page, "Cerrar inscripciones").click();
+  await canBeRead(page, "pregunta");
+  await page.keyboard.press("Escape");
+  await button(page, "Sorteo").click();
+  await canBeRead(page, "sorteo");
+  await button(page, "Previsualizar sorteo").click();
+  await button(page, "Ver parejas").click();
+  await canBeRead(page, "borrador");
+  await button(page, "Publicar sorteo").click();
+  await confirm(page);
+  await expect(
+    page.getByText("9 personas ya tienen amigo secreto."),
+  ).toBeVisible();
+  await canBeRead(page, "publicado");
 });

@@ -1,22 +1,32 @@
-import { Users } from "lucide-react";
-import { Badge, PageTitle } from "./shared";
+import { useState } from "react";
+import { Badge, Button, PageTitle } from "./shared";
+import { approval, kindOf, tally } from "./team";
 import { t } from "./i18n";
 
-function drawStatus(person) {
-  if (!person.approved) return { label: t("Por aprobar"), muted: true };
-  if (person.drawn) return { label: t("En el sorteo"), muted: false };
-  if (person.gift_count < 3) return { label: t("Faltan regalos"), muted: true };
-  return { label: t("Lista para sortear"), muted: false };
+const kinds = () => ({
+  wait: t("Por aprobar"),
+  miss: t("Faltan regalos"),
+  ready: t("Lista para sortear"),
+  drawn: t("En el sorteo"),
+});
+
+const GEMS = [1, 2, 3];
+
+function Gems({ count }) {
+  return (
+    <span
+      className="gems"
+      role="img"
+      aria-label={t("{n} de 3 regalos", { n: count })}
+    >
+      {GEMS.map((gem) => (
+        <i key={gem} className={gem <= count ? "is-full" : ""} />
+      ))}
+    </span>
+  );
 }
 
-function Row({ person, act, ask, busy }) {
-  const status = drawStatus(person);
-  const approve = () =>
-    act(
-      "organizer/approve",
-      { id: person.id, approved: !person.approved },
-      person.approved ? t("Aprobación retirada.") : t("Persona aprobada."),
-    );
+function Rejection({ person, act, ask, busy }) {
   const reject = () =>
     ask({
       title: t("¿Rechazar a {name}?", { name: person.name }),
@@ -26,6 +36,14 @@ function Row({ person, act, ask, busy }) {
       action: () =>
         act("organizer/reject", { id: person.id }, t("Inscripción rechazada.")),
     });
+  return (
+    <button className="table-action danger" disabled={busy} onClick={reject}>
+      {t("Rechazar")}
+    </button>
+  );
+}
+
+function NewPin({ person, act, ask, busy }) {
   const resetPin = () =>
     ask({
       title: t("¿Dar una clave nueva a {name}?", { name: person.name }),
@@ -41,84 +59,91 @@ function Row({ person, act, ask, busy }) {
         ),
     });
   return (
-    <tr>
-      <td>
-        <strong>{person.name}</strong>
-        <small>{person.code}</small>
-      </td>
-      <td>
-        {person.gift_count}/3 <span className="phone-only">{t("regalos")}</span>
-      </td>
-      <td>
-        <Badge muted={status.muted}>{status.label}</Badge>
-      </td>
-      <td>
-        <button
-          className="table-action"
-          disabled={busy || person.drawn}
-          onClick={approve}
-        >
-          {person.approved ? t("Retirar aprobación") : t("Aprobar")}
-        </button>
-        <button className="table-action" disabled={busy} onClick={resetPin}>
-          {t("Nueva clave")}
-        </button>
-        {!person.approved && (
-          <button
-            className="table-action danger"
-            disabled={busy}
-            onClick={reject}
-          >
-            {t("Rechazar")}
-          </button>
-        )}
-      </td>
-    </tr>
+    <button className="table-action" disabled={busy} onClick={resetPin}>
+      {t("Nueva clave")}
+    </button>
   );
 }
 
-export default function Roster({ roster, act, ask, busy }) {
+function Approval({ person, act, busy }) {
+  const change = approval(person, act);
+  if (!person.approved)
+    return (
+      <Button className="quick" disabled={busy} onClick={change}>
+        {t("Aprobar")}
+      </Button>
+    );
+  return (
+    <button
+      className="table-action"
+      disabled={busy || person.drawn}
+      onClick={change}
+    >
+      {t("Retirar aprobación")}
+    </button>
+  );
+}
+
+function Player({ person, kind, ...actions }) {
+  return (
+    <li className={`player is-${kind}`}>
+      <span className="player-face" aria-hidden="true">
+        {person.name.slice(0, 1)}
+      </span>
+      <div>
+        <strong>{person.name}</strong>
+        <small>{person.code}</small>
+        <Gems count={person.gift_count} />
+        <Badge>{kinds()[kind]}</Badge>
+        <Approval person={person} {...actions} />
+        <NewPin person={person} {...actions} />
+        {kind === "wait" && <Rejection person={person} {...actions} />}
+      </div>
+    </li>
+  );
+}
+
+function Filters({ count, shown, show }) {
+  return (
+    <div className="chips" role="group" aria-label={t("Ver")}>
+      {Object.entries({ all: t("Todos"), ...kinds() }).map(([kind, label]) => (
+        <button
+          key={kind}
+          aria-pressed={kind === shown}
+          onClick={() => show(kind)}
+        >
+          {label} <b>{count[kind]}</b>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export default function Roster({ roster, ...actions }) {
+  const [shown, show] = useState("all");
+  const players = roster
+    .map((person) => ({ person, kind: kindOf(person) }))
+    .filter(({ kind }) => shown === "all" || kind === shown);
   return (
     <>
-      <PageTitle eyebrow={t("QUIÉNES PARTICIPAN")} title={t("Equipo")}>
+      <PageTitle title={t("Tus jugadores")}>
         {t("Aprueba solo a quienes reconozcas.")}
       </PageTitle>
-      <section className="card">
-        <div className="section-heading">
-          <h2>
-            <Users size={20} /> {t("Inscritos")}
-          </h2>
-          <Badge>{roster.length}</Badge>
-        </div>
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>{t("Persona")}</th>
-                <th>{t("Regalos")}</th>
-                <th>{t("Estado")}</th>
-                <th>{t("Acción")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {roster.map((person) => (
-                <Row
-                  key={person.id}
-                  person={person}
-                  act={act}
-                  ask={ask}
-                  busy={busy}
-                />
-              ))}
-            </tbody>
-          </table>
-          {roster.length === 0 && (
-            <p className="small-note">
-              {t("Todavía no hay inscritos. Comparte tu enlace de invitación.")}
-            </p>
-          )}
-        </div>
-      </section>
+      {roster.length === 0 ? (
+        <p className="card">
+          {t("Todavía no hay inscritos. Comparte tu enlace de invitación.")}
+        </p>
+      ) : (
+        <Filters count={tally(roster)} shown={shown} show={show} />
+      )}
+      {roster.length > 0 && players.length === 0 && (
+        <p>{t("Nadie por aquí.")}</p>
+      )}
+      <ul className="players">
+        {players.map(({ person, kind }) => (
+          <Player key={person.id} person={person} kind={kind} {...actions} />
+        ))}
+      </ul>
     </>
   );
 }

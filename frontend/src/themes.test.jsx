@@ -76,16 +76,29 @@ it("every colour belongs to a design", () => {
   expect(rest.match(/#[0-9a-f]{3,8}\b/g)).toBeNull();
 });
 
-it("the panel is readable on the page too", () => {
-  const { "--page": page, ...palette } = colors("panel");
-  for (const text of [
-    "--text",
-    "--heading",
-    "--muted",
-    "--primary",
-    "--accent",
-  ])
-    expect(contrast(palette[text], page), text).toBeGreaterThanOrEqual(4.5);
+describe("the board of the panel", () => {
+  const board = Object.fromEntries(
+    [
+      ...readFileSync("src/panel.css", "utf8").matchAll(
+        /^ {2}(--[\w-]+): (#[0-9a-f]+);/gm,
+      ),
+    ].map((m) => [m[1], m[2]]),
+  );
+  const palette = { ...colors("panel"), ...board };
+
+  it.each([
+    ["--on-page", "--deep"],
+    ["--on-page", "--night"],
+    ["--sun", "--page"],
+    ["--sun", "--deep"],
+    ["--night", "--sun"],
+    ["--night", "--mint"],
+    ["--night", "--mint-shade"],
+  ])("%s is readable on %s", (text, background) => {
+    expect(contrast(palette[text], palette[background])).toBeGreaterThanOrEqual(
+      4.5,
+    );
+  });
 });
 
 describe("the page", () => {

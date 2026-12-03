@@ -250,7 +250,7 @@ export function AwardsBoard({ awards, act, ask, busy }) {
     act("organizer/add-category", values, t("Categoría agregada."));
   return (
     <>
-      <PageTitle eyebrow={t("DIVIERTE A TU EQUIPO")} title={t("Los más")}>
+      <PageTitle title={t("Los más")}>
         {published
           ? t("Los resultados ya se publicaron.")
           : t(

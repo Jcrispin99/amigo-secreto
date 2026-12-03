@@ -1,16 +1,6 @@
 import { useEffect, useState } from "react";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Gift,
-  Heart,
-  LogOut,
-  RefreshCw,
-  Sparkles,
-  X,
-} from "lucide-react";
-import { MadeBy } from "./Ikoodev";
-import { Brand, Button, Confirmation, GiftArt } from "./shared";
+import { ArrowLeft, ArrowRight, X } from "lucide-react";
+import { Brand, Button, Confirmation } from "./shared";
 import { showTheme } from "./themes";
 import { countryNames, flag } from "./country";
 import { LANGUAGES, localeIn, setLocale, t, useLocale } from "./i18n";
@@ -118,20 +108,6 @@ export function LanguageSelect() {
   );
 }
 
-function NavItem({ item, current, navigate }) {
-  const Icon = item.icon;
-  return (
-    <button
-      className={`nav-item ${current === item.id ? "active" : ""}`}
-      aria-current={current === item.id ? "page" : undefined}
-      onClick={() => navigate(item.id)}
-    >
-      <Icon size={19} />
-      <span>{item.label}</span>
-    </button>
-  );
-}
-
 /** Which of the pages is shown, and how to go to another one. */
 export function usePages(pages, server) {
   const [current, setCurrent] = useState(pages[0].id);
@@ -140,102 +116,6 @@ export function usePages(pages, server) {
     server.closeNotice();
   }
   return [pages.find(({ id }) => id === current) ?? pages[0], navigate];
-}
-
-/** The screens of the organizer who is inside. `pages` are {id, label, icon, draw}. */
-export function Shell({ server, event, who, role, pages, logout }) {
-  const [page, navigate] = usePages(pages, server);
-  return (
-    <div className="app-shell">
-      <aside className="sidebar">
-        <Brand />
-        <div className="sidebar-label">{event.business.toUpperCase()}</div>
-        <nav aria-label={t("Navegación principal")}>
-          {pages.map((item) => (
-            <NavItem
-              key={item.id}
-              item={item}
-              current={page.id}
-              navigate={navigate}
-            />
-          ))}
-        </nav>
-        <div className="profile">
-          <span className="avatar">{who.slice(0, 1)}</span>
-          <div>
-            <strong>{who}</strong>
-            <small>{role}</small>
-          </div>
-          <button
-            className="icon-button"
-            aria-label={t("Cerrar sesión")}
-            title={t("Cerrar sesión")}
-            disabled={server.busy}
-            onClick={logout}
-          >
-            <LogOut size={18} />
-          </button>
-        </div>
-      </aside>
-      <div className="workspace">
-        <header className="topbar">
-          <span>
-            <span className="status-dot" />
-            {event.name}
-          </span>
-          <LanguageSelect />
-          <button
-            className="refresh"
-            disabled={server.busy}
-            onClick={server.refresh}
-          >
-            <RefreshCw size={15} />
-            <span>{t("Actualizar")}</span>
-          </button>
-        </header>
-        <main className="main-content" id="main">
-          {page.draw(navigate)}
-        </main>
-        <footer className="app-footer">
-          <MadeBy place="pie" />
-        </footer>
-      </div>
-    </div>
-  );
-}
-
-/** The screen of someone who is outside: a story on one side and a card on the other. */
-export function Outside({ title, text, place, children }) {
-  return (
-    <div className="auth-page">
-      <header className="auth-header">
-        <Brand />
-        <LanguageSelect />
-      </header>
-      <main className="auth-layout" id="main">
-        <section className="auth-story">
-          <h1>{title}</h1>
-          <p>{text}</p>
-          <GiftArt />
-          <div className="story-bottom">
-            <span>
-              <Gift size={17} /> {t("Amigo secreto")}
-            </span>
-            <span>
-              <Heart size={17} /> {t("Buenos deseos")}
-            </span>
-            <span>
-              <Sparkles size={17} /> {t("Tu equipo")}
-            </span>
-          </div>
-        </section>
-        <section className="auth-card card">{children}</section>
-      </main>
-      <footer className="app-footer">
-        <MadeBy place={place} />
-      </footer>
-    </div>
-  );
 }
 
 /** A form that sends its fields as they are named. */

@@ -1,10 +1,4 @@
-import {
-  ArrowUpRight,
-  Check,
-  CheckCircle2,
-  Gift,
-  Sparkles,
-} from "lucide-react";
+import { ArrowUpRight, Check, Gift, Sparkles } from "lucide-react";
 import { locale, t } from "./i18n";
 
 export function Brand() {
@@ -81,6 +75,20 @@ export function Button({
   );
 }
 
+/** A button that is only an icon. */
+export function RoundButton({ icon: Icon, label, ...props }) {
+  return (
+    <button
+      className="round-button"
+      aria-label={label}
+      title={label}
+      {...props}
+    >
+      <Icon size={19} aria-hidden="true" />
+    </button>
+  );
+}
+
 export function Empty({ title, children, icon: Icon = Sparkles }) {
   return (
     <div className="empty">
@@ -93,26 +101,11 @@ export function Empty({ title, children, icon: Icon = Sparkles }) {
   );
 }
 
-export function PageTitle({ eyebrow, title, children }) {
+export function PageTitle({ title, children }) {
   return (
     <div className="page-title">
-      {eyebrow && <span className="eyebrow">{eyebrow}</span>}
       <h1>{title}</h1>
       <p>{children}</p>
-    </div>
-  );
-}
-
-export function Step({ number, title, children, done }) {
-  return (
-    <div className={`step ${done ? "done" : ""}`}>
-      <span className="step-number">
-        {done ? <CheckCircle2 size={19} /> : number}
-      </span>
-      <div>
-        <h3>{title}</h3>
-        <p>{children}</p>
-      </div>
     </div>
   );
 }
@@ -191,65 +184,5 @@ export function Confirmation({ dialog, busy, close, confirm }) {
         </div>
       </section>
     </div>
-  );
-}
-
-/** Two gifts and a tree. */
-export function GiftArt() {
-  return (
-    <svg className="gift-art" viewBox="0 0 400 330" aria-hidden="true">
-      <ellipse
-        cx="214"
-        cy="290"
-        rx="156"
-        ry="16"
-        fill="var(--primary)"
-        opacity=".08"
-      />
-      <g transform="rotate(-9 235 160)">
-        <path d="M288 45l-50 91h29l-43 70h130l-44-70h29z" fill="#42725b" />
-        <path d="M288 80v155" stroke="#1f4e3c" strokeWidth="4" />
-        <path
-          d="M260 138l28 15 25-25m-55 53l30 17 40-23"
-          fill="none"
-          stroke="#b0be8e"
-          strokeWidth="3"
-        />
-        <path
-          d="M280 39l7-15 7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11z"
-          fill="#b6854d"
-        />
-      </g>
-      <g transform="rotate(7 245 232)">
-        <rect x="187" y="186" width="118" height="99" rx="5" fill="#c47857" />
-        <rect x="180" y="178" width="132" height="23" rx="4" fill="#d98b67" />
-        <path d="M237 180v105" stroke="#f8dbb3" strokeWidth="18" />
-        <path
-          d="M245 179c-63-3-57-54-31-37 14 9 31 37 31 37zm0 0c48-6 56-45 30-38-17 4-30 38-30 38z"
-          fill="none"
-          stroke="#f8dbb3"
-          strokeWidth="9"
-          strokeLinejoin="round"
-        />
-      </g>
-      <g transform="rotate(-7 133 237)">
-        <rect x="66" y="196" width="125" height="94" rx="5" fill="#225442" />
-        <rect x="60" y="185" width="137" height="25" rx="4" fill="#32634f" />
-        <path d="M124 187v103" stroke="#e7bc76" strokeWidth="19" />
-        <path
-          d="M133 187c-65 0-67-49-39-40 16 5 39 40 39 40zm0 0c58-4 59-48 34-37-17 7-34 37-34 37z"
-          fill="none"
-          stroke="#e7bc76"
-          strokeWidth="9"
-          strokeLinejoin="round"
-        />
-      </g>
-      <g fill="#b6854d">
-        <path d="M87 58l4 13 13 4-13 4-4 13-4-13-13-4 13-4zM372 175l3 10 10 3-10 3-3 10-3-10-10-3 10-3zM150 89l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" />
-        <circle cx="56" cy="139" r="3" />
-        <circle cx="344" cy="224" r="3" />
-        <circle cx="132" cy="36" r="3" />
-      </g>
-    </svg>
   );
 }

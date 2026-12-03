@@ -66,10 +66,19 @@ Nace de una app ya terminada para un solo negocio: `../ikoo-navideño`, commit `
 - El organizador elige en «Evento»: diseño, con sorpresa o directo, y su mensaje. Lo prueba en un celular dibujado antes de guardar.
 - **Con sorpresa** el nombre queda tapado hasta que la persona juega. Ese celular lo recuerda y no vuelve a taparlo. **Directo** lo muestra al entrar.
 - Cada diseño es un archivo en `frontend/src/designs/`, con tres dibujos: fondo, invitación y tapa. Solo se descarga el del equipo, unos 6 KB más sus letras.
-- Lo común a los cinco está en `Guest.jsx`, `Reveal.jsx` y `guest.css`. El panel del organizador tiene su propia paleta: `panel`.
+- Lo común a los cinco está en `Guest.jsx`, `Reveal.jsx` y `guest.css`.
 - Los colores están en los bloques `[data-theme]` de `styles.css`; los de cada dibujo, en su archivo. Una prueba revisa que los textos se lean bien.
 - Para agregar uno: `THEMES` en `business/models.py` y en `themes.js`, su archivo en `designs/`, `DESIGNS` en `Guest.jsx`, su nombre en `Presentation.jsx` y su bloque de colores.
+- Los invitados y el panel no comparten estilo: cambiar uno no cambia el otro.
 - Si el equipo tiene hasta 8 personas, se vota tocando su cara. Si son más, se busca por nombre.
+
+### Panel del organizador
+- Estilo **Tablero de juego**, elegido por el dueño en este lienzo privado (opción B): https://claude.ai/artifact/FxpWF1ao3eNeKJnmCmRDvx
+- El panel tiene un solo estilo, aunque cada equipo vea otro diseño. Lo decidió el dueño.
+- Cuatro casillas: compartir, aprobar, esperar los regalos y sortear. La ficha está en la primera que falta. Si alguien nuevo se inscribe, la ficha retrocede.
+- «Es tu turno» dice qué hacer ahora y deja aprobar a tres personas sin salir de Inicio.
+- La ruleta gira 1.7 segundos y después se pide el sorteo al servidor. Solo es un dibujo: no decide nada. Con más de 24 personas no escribe nombres.
+- `Shell.jsx` (menú y entrada), `Facts.jsx` (datos de arriba), `Journey.jsx` (tablero y turno), `Roster.jsx` (jugadores), `DrawPlanner.jsx` y `Wheel.jsx` (sorteo), `team.js` (en qué va cada persona), `panel.css` (su estilo).
 
 ### Idiomas
 - El texto se escribe en español en el código. Pantallas: `t("…")` y `frontend/src/locales/`. Servidor: `_("…")` y `locale/`.
@@ -100,7 +109,6 @@ Nace de una app ya terminada para un solo negocio: `../ikoo-navideño`, commit `
 - `change-pin` devuelve el error en vez de lanzarlo. Si lo lanzara, se perdería la cuenta del fallo.
 
 ## Qué sigue, en orden
-0. **Panel del organizador.** El dueño quiere un estilo alegre. Cuatro opciones en este lienzo privado: https://claude.ai/artifact/FxpWF1ao3eNeKJnmCmRDvx (A Mesa de regalos, B Tablero de juego, C Oficina de correos, D Fiesta chicha; cada una con Inicio, Equipo y Sorteo, en computadora y celular). Falta que elija. Antes de construir, leer el lienzo otra vez: puede haberlo editado. Otra idea por preguntar: que el panel tome solo el estilo que se eligió para los invitados.
 1. **Probar.** El dueño lo prueba en su computadora y dice qué cambiar.
 2. **Confirmar** el mínimo de 4 personas por ronda, y revisar las traducciones con alguien que hable cada idioma.
 3. **Servidor de prueba** en secretfriend.ikoodev.com, con el pago de prueba. Preguntar antes. HTTPS, imágenes fuera de la carpeta pública, copias fuera del servidor, límite de registros por minuto en Nginx. Comprobar que el usuario de la base no sea superusuario ni tenga BYPASSRLS.
@@ -188,3 +196,12 @@ Nace de una app ya terminada para un solo negocio: `../ikoo-navideño`, commit `
 - Calidad: 219 pruebas del servidor, 298 de las pantallas (97 % de las líneas) y 9 recorridos en Chrome. Uno abre los cinco diseños en los seis idiomas. Otro comprueba que nada se ve antes de jugar. CRAP máximo 7.
 - Errores puestos a propósito en las pantallas: 59. Al inicio no se vieron 31: se agregaron pruebas y ahora se ven todos, menos uno que era código de más y se quitó.
 - No se dejaron imágenes.
+
+### 2026-12-02 · Panel como tablero de juego
+- El dueño eligió la opción B del lienzo. Antes de construir se leyó otra vez: no la había editado.
+- Las pruebas se escribieron primero y se vieron fallar.
+- Los invitados no cambiaron: se compararon 27 934 piezas de los cinco diseños, antes y después. Solo los avisos y las preguntas usan ahora las letras del panel.
+- Chrome descubrió que la ruleta, al girar, ensanchaba la página en el celular. Corregido.
+- Calidad: 219 pruebas del servidor, 350 de las pantallas (98 % de las líneas) y 10 recorridos en Chrome. Uno nuevo mide si todo el texto del panel se lee, en tres anchos. CRAP máximo 7.
+- Errores puestos a propósito: 70. Al inicio no se vieron 11: se mejoraron las pruebas y ahora se ven todos.
+- Traducciones nuevas: 31 textos en cinco idiomas, hechas por Claude. Nadie más las ha revisado. No se dejaron imágenes.

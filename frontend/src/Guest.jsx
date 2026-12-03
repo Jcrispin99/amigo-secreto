@@ -2,6 +2,7 @@ import { Suspense, lazy } from "react";
 import { LogOut, RefreshCw } from "lucide-react";
 import { MadeBy } from "./Ikoodev";
 import { LanguageSelect, usePages } from "./Layout";
+import { RoundButton } from "./shared";
 import { t } from "./i18n";
 import "./guest.css";
 
@@ -76,19 +77,6 @@ export function GuestPage({ children }) {
       {children}
       <GuestFoot place="pie" />
     </div>
-  );
-}
-
-function RoundButton({ icon: Icon, label, ...props }) {
-  return (
-    <button
-      className="round-button"
-      aria-label={label}
-      title={label}
-      {...props}
-    >
-      <Icon size={19} aria-hidden="true" />
-    </button>
   );
 }
 
