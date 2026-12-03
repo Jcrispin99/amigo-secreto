@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { render, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import App from "./App";
 import { THEMES } from "./themes";
@@ -39,7 +39,7 @@ function contrast(one, other) {
   return (light + 0.05) / (dark + 0.05);
 }
 
-const READABLE = ["--page", "--surface", "--raised", "--soft", "--cream"]
+const READABLE = ["--surface", "--raised", "--soft", "--cream"]
   .flatMap((background) =>
     ["--text", "--heading", "--muted", "--primary"].map((text) => [
       text,
@@ -50,16 +50,16 @@ const READABLE = ["--page", "--surface", "--raised", "--soft", "--cream"]
     ["--on-primary", "--primary"],
     ["--on-primary", "--primary-hover"],
     ["--accent", "--surface"],
-    ["--accent", "--page"],
+    ["--on-page", "--page"],
     ["--danger", "--surface"],
     ["--warn-text", "--warn"],
     ["--text", "--warn"],
   ]);
 
-describe.each(THEMES)("design %s", (theme) => {
+describe.each(["panel", ...THEMES])("design %s", (theme) => {
   it("defines the same colours as the others", () => {
     expect(Object.keys(colors(theme)).sort()).toEqual(
-      Object.keys(colors("christmas")).sort(),
+      Object.keys(colors("panel")).sort(),
     );
   });
 
@@ -76,61 +76,49 @@ it("every colour belongs to a design", () => {
   expect(rest.match(/#[0-9a-f]{3,8}\b/g)).toBeNull();
 });
 
+it("the panel is readable on the page too", () => {
+  const { "--page": page, ...palette } = colors("panel");
+  for (const text of [
+    "--text",
+    "--heading",
+    "--muted",
+    "--primary",
+    "--accent",
+  ])
+    expect(contrast(palette[text], page), text).toBeGreaterThanOrEqual(4.5);
+});
+
 describe("the page", () => {
   const shown = () => document.documentElement.dataset.theme;
-  const event = { ...EVENT, theme: "night" };
+  const event = { ...EVENT, theme: "poster" };
   const open = (path, routes) => {
     window.history.replaceState({}, "", path);
-    const server = fakeServer({ session: SESSION, ...routes });
+    fakeServer({ session: SESSION, ...routes });
     render(<App />);
-    return server;
   };
   beforeEach(() => delete document.documentElement.dataset.theme);
 
-  it("is Christmas for visitors", async () => {
-    open("/", { "organizer/state": REFUSED });
-    await waitFor(() => expect(shown()).toBe("christmas"));
+  it("is the panel for organizers, whatever their team sees", async () => {
+    open("/", { "organizer/state": organizerState({ event }) });
+    await waitFor(() => expect(shown()).toBe("panel"));
   });
 
   it("has the design of the invitation", async () => {
-    const invitation = { business: "Sol", event: "Fiesta", theme: "party" };
+    const invitation = { business: "Sol", event: "Fiesta", theme: "mail" };
     open("/i/codigo123", { invitation, "participant/state": REFUSED });
-    await waitFor(() => expect(shown()).toBe("party"));
+    await waitFor(() => expect(shown()).toBe("mail"));
   });
 
   it("has the design of the event inside", async () => {
-    const invitation = { business: "Sol", event: "Fiesta", theme: "night" };
+    const invitation = { business: "Sol", event: "Fiesta", theme: "poster" };
     const state = participantState({ event });
     open("/i/codigo123", { invitation, "participant/state": state });
-    await waitFor(() => expect(shown()).toBe("night"));
+    await waitFor(() => expect(shown()).toBe("poster"));
   });
 
-  it("has the design of the event while paying", async () => {
+  it("is the panel while paying", async () => {
     const order = { amount: "19.00", currency: "PEN", status: "paid" };
-    open("/pago/abc", { "organizer/order": { ...order, theme: "love" } });
-    await waitFor(() => expect(shown()).toBe("love"));
-  });
-
-  it("changes when the organizer chooses another", async () => {
-    let theme = "christmas";
-    const server = open("/", {
-      "organizer/state": () => organizerState({ event: { ...EVENT, theme } }),
-      "organizer/theme": (data) => {
-        theme = data.theme;
-        return {};
-      },
-    });
-    fireEvent.click(await screen.findByRole("button", { name: "Evento" }));
-    expect(screen.getByRole("button", { name: "Navidad" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Nieve" }));
-    await waitFor(() => expect(shown()).toBe("snow"));
-    expect(server.sent("organizer/theme")).toEqual({ theme: "snow" });
-    expect(screen.getByRole("button", { name: "Nieve" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    open("/pago/abc", { "organizer/order": order });
+    await waitFor(() => expect(shown()).toBe("panel"));
   });
 });

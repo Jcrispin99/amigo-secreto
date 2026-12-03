@@ -64,8 +64,7 @@ function Pending({ order, reference, act, busy }) {
 export default function Payment({ reference }) {
   const server = useServer(async () => {
     const query = new URLSearchParams({ reference });
-    const order = await request(`organizer/order?${query}`);
-    return { order, theme: order.theme };
+    return { order: await request(`organizer/order?${query}`) };
   });
   return (
     <>

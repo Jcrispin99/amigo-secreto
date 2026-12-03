@@ -5,7 +5,6 @@ import {
   Copy,
   Home as HomeIcon,
   MessageCircle,
-  Palette,
   Settings2,
   Shuffle,
   Users,
@@ -15,9 +14,9 @@ import { AwardsBoard } from "./Awards";
 import DrawPlanner, { drawSummary } from "./DrawPlanner";
 import { Frame, Outside, OutsideForm, Shell } from "./Layout";
 import { Promo } from "./Ikoodev";
+import Presentation from "./Presentation";
 import Roster from "./Roster";
-import { Badge, Button, Field, GiftArt, PageTitle, Step } from "./shared";
-import { THEMES } from "./themes";
+import { Badge, Button, Field, PageTitle, Step } from "./shared";
 import useServer from "./useServer";
 import { currencyName, t } from "./i18n";
 
@@ -269,46 +268,6 @@ function Settings({ state, act, busy }) {
   );
 }
 
-const themeNames = () => ({
-  christmas: t("Navidad"),
-  snow: t("Nieve"),
-  party: t("Fiesta"),
-  love: t("Amor y amistad"),
-  night: t("Noche"),
-});
-
-function Design({ current, act, busy }) {
-  const choose = (theme) =>
-    act("organizer/theme", { theme }, t("Diseño cambiado."));
-  return (
-    <section className="card">
-      <div className="section-heading">
-        <h2>
-          <Palette size={20} /> {t("Diseño")}
-        </h2>
-      </div>
-      <p className="small-note">
-        {t("Cambia los colores y el dibujo que ve todo tu equipo.")}
-      </p>
-      <div className="theme-grid">
-        {THEMES.map((theme) => (
-          <button
-            key={theme}
-            className="theme-option"
-            data-theme={theme}
-            aria-pressed={theme === current}
-            disabled={busy}
-            onClick={() => choose(theme)}
-          >
-            <GiftArt />
-            {themeNames()[theme]}
-          </button>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 function Registration({ event, act, ask, busy }) {
   const open = event.registration === "open";
   const change = (value, message) =>
@@ -385,7 +344,7 @@ function Panel({ state, server }) {
           </PageTitle>
           <div className="admin-stack">
             <Settings state={state} act={act} busy={busy} />
-            <Design current={state.event.theme} act={act} busy={busy} />
+            <Presentation event={state.event} act={act} busy={busy} />
             <Registration event={state.event} act={act} ask={ask} busy={busy} />
           </div>
         </>
@@ -407,11 +366,7 @@ function Panel({ state, server }) {
 export default function Organizer() {
   const server = useServer(async (session) => {
     const state = await stateOf("organizer");
-    return {
-      freePeople: session.free_people,
-      state,
-      theme: state?.event.theme,
-    };
+    return { freePeople: session.free_people, state };
   });
   return (
     <Frame server={server}>

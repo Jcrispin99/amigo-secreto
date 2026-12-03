@@ -96,7 +96,7 @@ export function Empty({ title, children, icon: Icon = Sparkles }) {
 export function PageTitle({ eyebrow, title, children }) {
   return (
     <div className="page-title">
-      <span className="eyebrow">{eyebrow}</span>
+      {eyebrow && <span className="eyebrow">{eyebrow}</span>}
       <h1>{title}</h1>
       <p>{children}</p>
     </div>
@@ -126,7 +126,7 @@ export function GiftLinks({ gifts, currency }) {
     <div className="gift-links">
       {gifts.map((gift, index) => (
         <article className="gift-link" key={index}>
-          <span className="number">0{index + 1}</span>
+          <span className="gift-icon" aria-hidden="true" />
           {gift.image && (
             <img
               className="gift-thumb"
@@ -194,7 +194,7 @@ export function Confirmation({ dialog, busy, close, confirm }) {
   );
 }
 
-/** Two gifts and the drawing of the design: the colours and which drawing is seen come from the CSS. */
+/** Two gifts and a tree. */
 export function GiftArt() {
   return (
     <svg className="gift-art" viewBox="0 0 400 330" aria-hidden="true">
@@ -206,120 +206,45 @@ export function GiftArt() {
         fill="var(--primary)"
         opacity=".08"
       />
-      <g className="art-tree" transform="rotate(-9 235 160)">
-        <path d="M288 45l-50 91h29l-43 70h130l-44-70h29z" fill="var(--scene)" />
-        <path d="M288 80v155" stroke="var(--scene-2)" strokeWidth="4" />
+      <g transform="rotate(-9 235 160)">
+        <path d="M288 45l-50 91h29l-43 70h130l-44-70h29z" fill="#42725b" />
+        <path d="M288 80v155" stroke="#1f4e3c" strokeWidth="4" />
         <path
           d="M260 138l28 15 25-25m-55 53l30 17 40-23"
           fill="none"
-          stroke="var(--scene-3)"
+          stroke="#b0be8e"
           strokeWidth="3"
         />
         <path
           d="M280 39l7-15 7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11z"
-          fill="var(--sparkle)"
-        />
-      </g>
-      <g className="art-snowman">
-        <circle cx="262" cy="170" r="56" fill="var(--scene)" />
-        <circle cx="262" cy="92" r="38" fill="var(--scene)" />
-        <path
-          d="M226 116c22 14 50 14 72 0l4 14c-26 14-54 14-80 0z"
-          fill="var(--scene-3)"
-        />
-        <path d="M262 94l26 7-26 6z" fill="var(--scene-3)" />
-        <g fill="var(--scene-2)">
-          <circle cx="249" cy="84" r="4" />
-          <circle cx="275" cy="84" r="4" />
-          <circle cx="262" cy="152" r="4" />
-          <circle cx="262" cy="170" r="4" />
-          <path d="M240 30h44v26h14v8h-72v-8h14z" />
-        </g>
-      </g>
-      <g className="art-balloons">
-        <path
-          d="M222 128c-4 40 18 50 14 90M286 104c0 50-22 70-18 112M330 144c-4 40-36 46-40 76"
-          fill="none"
-          stroke="var(--line-strong)"
-          strokeWidth="2"
-        />
-        <ellipse cx="222" cy="92" rx="30" ry="37" fill="var(--scene)" />
-        <ellipse cx="286" cy="66" rx="32" ry="39" fill="var(--scene-2)" />
-        <ellipse cx="332" cy="110" rx="28" ry="35" fill="var(--scene-3)" />
-      </g>
-      <g className="art-hearts">
-        <path
-          d="M262 186c-60-40-74-70-60-96 14-24 48-20 60 8 12-28 46-32 60-8 14 26 0 56-60 96z"
-          fill="var(--scene)"
-        />
-        <path
-          d="M340 92c-24-16-30-28-24-39 6-10 19-8 24 3 5-11 18-13 24-3 6 11 0 23-24 39zM196 66c-18-12-22-21-18-29 4-8 14-6 18 2 4-8 14-10 18-2 4 8 0 17-18 29z"
-          fill="var(--scene-2)"
-        />
-      </g>
-      <g className="art-moon">
-        <path
-          d="M298 34a70 70 0 1 0 44 118a58 58 0 1 1-44-118z"
-          fill="var(--scene)"
-        />
-        <path
-          d="M216 52l5 13 13 5-13 5-5 13-5-13-13-5 13-5zM330 70l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"
-          fill="var(--scene-2)"
+          fill="#b6854d"
         />
       </g>
       <g transform="rotate(7 245 232)">
-        <rect
-          x="187"
-          y="186"
-          width="118"
-          height="99"
-          rx="5"
-          fill="var(--box-1)"
-        />
-        <rect
-          x="180"
-          y="178"
-          width="132"
-          height="23"
-          rx="4"
-          fill="var(--box-1-lid)"
-        />
-        <path d="M237 180v105" stroke="var(--ribbon-1)" strokeWidth="18" />
+        <rect x="187" y="186" width="118" height="99" rx="5" fill="#c47857" />
+        <rect x="180" y="178" width="132" height="23" rx="4" fill="#d98b67" />
+        <path d="M237 180v105" stroke="#f8dbb3" strokeWidth="18" />
         <path
           d="M245 179c-63-3-57-54-31-37 14 9 31 37 31 37zm0 0c48-6 56-45 30-38-17 4-30 38-30 38z"
           fill="none"
-          stroke="var(--ribbon-1)"
+          stroke="#f8dbb3"
           strokeWidth="9"
           strokeLinejoin="round"
         />
       </g>
       <g transform="rotate(-7 133 237)">
-        <rect
-          x="66"
-          y="196"
-          width="125"
-          height="94"
-          rx="5"
-          fill="var(--box-2)"
-        />
-        <rect
-          x="60"
-          y="185"
-          width="137"
-          height="25"
-          rx="4"
-          fill="var(--box-2-lid)"
-        />
-        <path d="M124 187v103" stroke="var(--ribbon-2)" strokeWidth="19" />
+        <rect x="66" y="196" width="125" height="94" rx="5" fill="#225442" />
+        <rect x="60" y="185" width="137" height="25" rx="4" fill="#32634f" />
+        <path d="M124 187v103" stroke="#e7bc76" strokeWidth="19" />
         <path
           d="M133 187c-65 0-67-49-39-40 16 5 39 40 39 40zm0 0c58-4 59-48 34-37-17 7-34 37-34 37z"
           fill="none"
-          stroke="var(--ribbon-2)"
+          stroke="#e7bc76"
           strokeWidth="9"
           strokeLinejoin="round"
         />
       </g>
-      <g fill="var(--sparkle)">
+      <g fill="#b6854d">
         <path d="M87 58l4 13 13 4-13 4-4 13-4-13-13-4 13-4zM372 175l3 10 10 3-10 3-3 10-3-10-10-3 10-3zM150 89l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" />
         <circle cx="56" cy="139" r="3" />
         <circle cx="344" cy="224" r="3" />

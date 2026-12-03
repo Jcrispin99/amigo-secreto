@@ -61,6 +61,40 @@ function CategoryCard({ category, badge, children }) {
   );
 }
 
+/** In a team this small everyone is seen at once; in a bigger one, people search. */
+const SMALL_TEAM = 8;
+
+function Faces({ colleagues, value, onChange, label, disabled }) {
+  return (
+    <div className="faces" role="group" aria-label={label}>
+      {colleagues.map(({ id, name }) => (
+        <button
+          key={id}
+          className="face"
+          aria-pressed={value === String(id)}
+          disabled={disabled}
+          onClick={() => onChange(String(id))}
+        >
+          <span className="avatar" aria-hidden="true">
+            {name.slice(0, 1)}
+          </span>
+          {name}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function People({ colleagues, ...props }) {
+  if (colleagues.length <= SMALL_TEAM)
+    return <Faces colleagues={colleagues} {...props} />;
+  const options = colleagues.map(({ id, name }) => ({
+    value: String(id),
+    label: name,
+  }));
+  return <SearchSelect options={options} {...props} />;
+}
+
 function Vote({ category, colleagues, act, ask, busy }) {
   const [chosen, setChosen] = useState("");
   if (category.my_vote)
@@ -69,10 +103,6 @@ function Vote({ category, colleagues, act, ask, busy }) {
         {t("Votaste por {name}", { name: category.my_vote })}
       </p>
     );
-  const options = colleagues.map(({ id, name }) => ({
-    value: String(id),
-    label: name,
-  }));
   const nominee = colleagues.find(({ id }) => String(id) === chosen);
   const vote = () =>
     ask({
@@ -87,9 +117,9 @@ function Vote({ category, colleagues, act, ask, busy }) {
     });
   return (
     <div className="vote">
-      <SearchSelect
+      <People
         label={t("Elige a una persona")}
-        options={options}
+        colleagues={colleagues}
         value={chosen}
         onChange={setChosen}
         disabled={busy}
@@ -133,7 +163,7 @@ export function Ballot({ state, server }) {
     );
   return (
     <>
-      <PageTitle eyebrow={t("DIVIÉRTETE CON TU EQUIPO")} title={t("Los más")}>
+      <PageTitle title={t("Los más")}>
         {published
           ? t("¡Estos son los ganadores!")
           : t("Propón una categoría y vota. Tienes un solo voto en cada una.")}

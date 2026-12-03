@@ -28,7 +28,7 @@ const CATALOGS = Object.entries(
 ).map(([path, catalog]) => [path.match(/(\w+)\.json/)[1], catalog]);
 const { pt } = Object.fromEntries(CATALOGS);
 
-const FILES = readdirSync("src").filter(
+const FILES = readdirSync("src", { recursive: true }).filter(
   (name) => /\.jsx?$/.test(name) && !/test|fake-server|main/.test(name),
 );
 
@@ -49,6 +49,7 @@ const readable = (text) =>
 const CODE = new Set([
   ...["Enter", "Escape", "ArrowDown", "ArrowUp", "NFD"],
   ...["Content-Type", "Accept-Language", "X-CSRFToken", "Ikoodev"],
+  ...["Ana", "Luis Paz", "Rosa Gil", "Mateo Ríos", "Carla Vera"],
 ]);
 
 /** Every text of the screens: the ones given to t(), and the ones nobody marked. */
@@ -70,7 +71,8 @@ function texts() {
       }[node.type]?.();
       if (!text || parents.some(isT) || CODE.has(text.trim())) return;
       const attribute = parents.find(({ type }) => type === "JSXAttribute");
-      if (["d", "className"].includes(attribute?.name.name)) return;
+      if (["d", "className", "transform"].includes(attribute?.name.name))
+        return;
       if (name === "i18n.js" || parents[0].type === "ImportDeclaration") return;
       const words = {
         JSXText: /\p{L}{2}/u,
@@ -274,7 +276,12 @@ describe("the page", () => {
 
   it("can be changed inside too", async () => {
     open("/i/codigo123", {
-      invitation: { business: "Sol", event: "Fiesta", theme: "party" },
+      invitation: {
+        business: "Sol",
+        event: "Fiesta",
+        theme: "paper",
+        welcome: "",
+      },
       "participant/state": participantState(),
     });
     await screen.findByRole("heading", { name: /Hola, Ana/ });

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Gift } from "lucide-react";
+import { Check } from "lucide-react";
 import { Button, Field, dateLabel, money } from "./shared";
 import { t } from "./i18n";
 
@@ -74,11 +74,6 @@ function ImagePicker({ gift, index, update }) {
 function GiftEditor({ gift, index, update, currency }) {
   return (
     <section className="card gift-editor">
-      <div className="gift-editor-heading">
-        <span className="number">0{index + 1}</span>
-        <span>{t("UN DESEO")}</span>
-        <Gift size={22} />
-      </div>
       <Field
         label={t("Regalo {number}", { number: index + 1 })}
         placeholder={t("Ese libro que tanto quieres…")}

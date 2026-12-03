@@ -1,0 +1,269 @@
+.guest-mail {
+  --body: "Karla Variable", sans-serif;
+  --display: "Caprasimo", serif;
+  --hand: "Gochi Hand", cursive;
+  --corner: 8px;
+  --pill: 8px;
+  --word: min(120cqw, 470px);
+  --stripes: repeating-linear-gradient(
+    135deg,
+    #e23d3d 0 14px,
+    #fff 14px 28px,
+    #2456c7 28px 42px,
+    #fff 42px 56px
+  );
+}
+.mail-sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mail-envelope {
+  position: relative;
+  align-self: center;
+  flex: none;
+  width: min(458px, 118cqw);
+  height: min(338px, calc(var(--screen) * 0.4));
+  margin: clamp(76px, calc(var(--screen) * 0.14), 120px) -20cqw 0;
+  padding: 16px;
+  background: var(--stripes);
+  transform: rotate(-5deg);
+  box-shadow: 0 18px 0 rgb(22 38 79 / 18%);
+}
+.mail-front {
+  position: relative;
+  height: 100%;
+  padding: 24px 50px;
+  background: #fff;
+  color: #2456c7;
+}
+.mail-front p {
+  font-family: var(--hand);
+  line-height: 1.12;
+}
+.mail-from {
+  font-size: 25px;
+  max-width: 52%;
+  overflow-wrap: anywhere;
+}
+.mail-to {
+  position: absolute;
+  left: 25%;
+  right: 16%;
+  bottom: 14%;
+  font-size: 36px;
+  transform: rotate(-1deg);
+}
+.mail-stamp {
+  position: absolute;
+  right: 40px;
+  top: 16px;
+  width: 84px;
+  transform: rotate(4deg);
+}
+.mail-mark {
+  position: absolute;
+  right: 78px;
+  top: 40px;
+  width: 112px;
+  transform: rotate(-12deg);
+}
+.mail-copy {
+  position: relative;
+  padding: 44px 24px 20px;
+  text-align: center;
+}
+.mail-copy h1 {
+  font-size: min(47px, 517px / var(--letters));
+  line-height: 1;
+}
+.mail-copy p {
+  margin-top: 10px;
+  font-size: 18px;
+  line-height: 1.4;
+}
+.guest-mail .reveal {
+  --top: calc(var(--stage) * 0.42);
+  --width: min(364px, 89cqw);
+}
+.mail-ask {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: calc(var(--stage) * 0.15);
+  width: min(400px, 100% - 48px);
+  transform: translateX(-50%);
+  text-align: center;
+  transition: opacity 0.3s;
+}
+.mail-ask h2 {
+  font-size: 42px;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+.mail-ask p {
+  margin-top: 12px;
+  font-size: 18px;
+  line-height: 1.4;
+}
+.mail-back,
+.mail-pocket,
+.mail-flap {
+  position: absolute;
+  left: 50%;
+  top: var(--top);
+  width: var(--width);
+  height: 250px;
+  margin-left: calc(var(--width) / -2);
+}
+.mail-back {
+  z-index: 1;
+  background: #fff;
+  box-shadow: 0 14px 0 rgb(22 38 79 / 18%);
+}
+.mail-pocket {
+  z-index: 3;
+  background: #e4f2fb;
+  clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+}
+.mail-pocket::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 16px;
+  background: var(--stripes);
+}
+.mail-flap {
+  z-index: 4;
+  height: 156px;
+  background: #cfe7f7;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top;
+  transition:
+    transform 0.55s ease-in 0.1s,
+    z-index 0s 0.5s;
+}
+.mail-seal {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: calc(var(--top) + 90px);
+  margin-left: -54px;
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: 0;
+  transition:
+    transform 0.4s,
+    opacity 0.3s,
+    visibility 0s 0.4s;
+}
+.mail-seal:hover {
+  transform: scale(1.05);
+}
+.is-open > .mail-seal {
+  transform: translateY(26px) rotate(40deg) scale(0.6);
+  opacity: 0;
+  visibility: hidden;
+}
+.is-open > .mail-flap {
+  transform: rotateX(180deg);
+  z-index: 1;
+}
+.is-open > .mail-ask {
+  opacity: 0;
+}
+.guest-mail .recipient {
+  width: min(400px, 100% - 28px);
+  margin-top: 74px;
+  padding: 22px;
+  border-top: 14px solid #ffd24a;
+  background: #fff;
+  color: #16264f;
+  text-align: left;
+}
+.guest-mail .is-covered > .recipient {
+  z-index: 2;
+  transform: translateY(calc(var(--top) - 62px)) scale(0.88);
+  transform-origin: top;
+  clip-path: inset(0 0 calc(100% - 250px) 0);
+}
+.guest-mail .is-open > .recipient {
+  transform-origin: top;
+  animation: mail-out 1.2s cubic-bezier(0.3, 0.8, 0.3, 1) 0.6s both;
+}
+@keyframes mail-out {
+  from {
+    z-index: 2;
+    transform: translateY(calc(var(--top) - 62px)) scale(0.88);
+    clip-path: inset(0 0 calc(100% - 250px) 0);
+  }
+  50% {
+    z-index: 2;
+    transform: scale(0.88);
+    clip-path: inset(0 0 calc(100% - 250px) 0);
+  }
+  51% {
+    z-index: 7;
+  }
+  to {
+    z-index: 7;
+    transform: none;
+    clip-path: inset(0 0 0 0);
+  }
+}
+.guest-mail .recipient-lead,
+.guest-mail .recipient-note,
+.guest-mail .my-vote {
+  font-family: var(--hand);
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.15;
+  color: #2456c7;
+}
+.guest-mail .gift-links {
+  gap: 0;
+}
+.guest-mail .gift-link {
+  padding: 13px 0;
+  border-top: 2px solid #16264f;
+}
+.guest-mail .gift-price {
+  padding: 4px 10px;
+  background: #ffd24a;
+}
+.guest-mail .gift-link:nth-child(2) .gift-price {
+  background: #a9e5c9;
+}
+.guest-mail .gift-link:nth-child(3) .gift-price {
+  background: #ffc2c2;
+}
+.guest-mail .facts {
+  padding-top: 14px;
+  border-top: 2px solid #16264f;
+}
+.guest-mail .facts > div {
+  padding: 0;
+}
+.guest-mail .guest-card,
+.guest-mail .category {
+  border-top: 12px solid #ffd24a;
+}
+.guest-mail .category:nth-of-type(even) {
+  border-top-color: #1fa971;
+}
+.guest-mail .guest-tabs {
+  color: #fff;
+  background: #16264f;
+}
+.guest-mail .guest-tabs button[aria-current],
+.guest-mail .face[aria-pressed="true"] {
+  color: #16264f;
+  background: #ffd24a;
+}
+.guest-mail .avatar {
+  background: #16264f;
+}

@@ -19,6 +19,8 @@ const INVITATION = {
   business: "Panadería Sol",
   event: "Amigo secreto 2026",
   registration: "open",
+  theme: "paper",
+  welcome: "",
 };
 
 function open(state, routes = {}) {
@@ -51,7 +53,7 @@ it("shows who invites and registers with a code, a name and a PIN", async () => 
     },
   });
   expect(
-    await screen.findByRole("heading", { name: "Panadería Sol te invita" }),
+    await screen.findByRole("heading", { name: /Panadería Sol te invita/ }),
   ).toBeInTheDocument();
   expect(server.calls.some((c) => c.url.endsWith("?invite=codigo123"))).toBe(
     true,
@@ -109,7 +111,7 @@ it("says when the link is wrong", async () => {
 it("someone inside another event sees this invitation", async () => {
   open(participantState({ invite: "otro" }));
   expect(
-    await screen.findByRole("heading", { name: "Panadería Sol te invita" }),
+    await screen.findByRole("heading", { name: /Panadería Sol te invita/ }),
   ).toBeInTheDocument();
 });
 
@@ -221,12 +223,13 @@ const GIFTS = [1, 2, 3].map((slot) => ({
 
 it("after the draw there is only a card with the secret friend and their gifts", async () => {
   const recipient = { id: 2, name: "Luis Paz", gifts: GIFTS };
-  open(participantState({ gifts: GIFTS, recipient }));
+  const event = { ...EVENT, reveal: "direct" };
+  open(participantState({ event, gifts: GIFTS, recipient }));
   expect(
     await screen.findByRole("heading", { name: "Luis Paz" }),
   ).toBeInTheDocument();
   expect(screen.getAllByText(/S\/\s20.00/)).toHaveLength(3);
-  expect(document.querySelectorAll("main .card")).toHaveLength(1);
+  expect(document.querySelectorAll("main .recipient")).toHaveLength(1);
   expect(screen.queryByLabelText("Regalo 1")).toBeNull();
 });
 
@@ -267,7 +270,7 @@ const ikoodev = () =>
 
 it("the invitation says who makes it", async () => {
   open(REFUSED);
-  await screen.findByRole("heading", { name: "Panadería Sol te invita" });
+  await screen.findByRole("heading", { name: /Panadería Sol te invita/ });
   expect(ikoodev()).toEqual(["invitacion"]);
 });
 

@@ -1,0 +1,385 @@
+/* What the five designs share. Each one adds its letters and its look in designs/. */
+.guest {
+  --screen: 100dvh;
+  --tabs: 64px;
+  --stage: max(520px, calc(var(--screen) - var(--tabs)));
+  --scale: 1;
+  --size: 64px;
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  min-height: var(--screen);
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  font: 400 calc(16px * var(--scale)) / 1.4 var(--body);
+  color: var(--on-page);
+  background: var(--page);
+}
+.guest :is(h1, h2, h3) {
+  font-family: var(--display);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.guest :is(p, small, label, td, .badge, .button, .small-note, .face, .field) {
+  font-size: calc(16px * var(--scale));
+  line-height: 1.4;
+}
+.guest .small-note {
+  font-size: calc(15px * var(--scale));
+}
+.guest-top {
+  position: absolute;
+  z-index: 9;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  gap: 8px;
+}
+.round-button,
+.guest .language-button {
+  border: 0;
+  min-height: 44px;
+  border-radius: var(--pill);
+  color: var(--text);
+  background: var(--surface);
+  font-size: 15px;
+  font-weight: 700;
+}
+.round-button {
+  width: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.round-button[aria-current] {
+  color: var(--on-primary);
+  background: var(--primary);
+}
+.guest-main {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.guest-actions {
+  position: relative;
+  z-index: 2;
+  align-self: center;
+  width: 100%;
+  max-width: 440px;
+  margin-top: auto;
+  padding: 18px 26px 16px;
+  display: grid;
+  gap: 11px;
+}
+.guest-actions > .small-note {
+  padding: 8px 14px;
+  border-radius: var(--corner);
+  text-align: center;
+  color: var(--warn-text);
+  background: var(--warn);
+}
+.guest .button {
+  min-height: 56px;
+  padding: 8px 22px;
+  border: 0;
+  border-radius: var(--pill);
+  font-size: 19px;
+  font-weight: 800;
+}
+.guest .button.secondary {
+  min-height: 50px;
+  font-size: 17px;
+  color: var(--text);
+  background: var(--surface);
+}
+.guest-made {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  font-size: calc(13px * var(--scale));
+  line-height: 1.4;
+}
+.guest-made a {
+  color: inherit;
+}
+.guest-card,
+.guest .card,
+.guest .info-strip {
+  border: 0;
+  border-radius: var(--corner);
+  color: var(--text);
+  background: var(--surface);
+}
+.guest-card {
+  position: relative;
+  align-self: center;
+  width: min(440px, 100% - 32px);
+  margin: 78px 0 18px;
+  padding: 24px;
+  display: grid;
+  gap: 8px;
+}
+.guest-card h1 {
+  font: 700 calc(16px * var(--scale)) / 1.3 var(--body);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.guest-card h2,
+.guest .card > h2 {
+  font-size: 36px;
+  line-height: 1.05;
+  color: var(--heading);
+}
+.guest-card .form-stack,
+.guest .card > .form-stack {
+  margin-top: 12px;
+}
+.guest .back-link {
+  justify-self: start;
+  min-height: 44px;
+  margin: 0;
+  font-size: calc(15px * var(--scale));
+}
+.guest-card + .guest-made {
+  align-self: center;
+  margin: auto 16px 18px;
+  padding: 4px 14px;
+  border-radius: var(--pill);
+  color: var(--text);
+  background: var(--surface);
+}
+.guest .field :is(input, textarea, select) {
+  min-height: 50px;
+  border: 2px solid var(--line-strong);
+  border-radius: min(var(--corner), 16px);
+  font-size: calc(16px * var(--scale));
+}
+.guest .field :is(input, textarea)::placeholder {
+  font-size: inherit;
+}
+.guest-page {
+  position: relative;
+  width: min(560px, 100%);
+  margin: 0 auto;
+  padding: 78px 18px 20px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.guest-page > .guest-made {
+  margin-top: auto;
+  padding-top: 8px;
+}
+.guest .page-title {
+  margin: 0;
+}
+.guest .page-title h1 {
+  margin-bottom: 8px;
+  font-size: 56px;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+.guest .page-title p,
+.guest-page .budget-note,
+.guest .save-bar p {
+  color: inherit;
+}
+.guest .info-strip {
+  margin: 0;
+  padding: 18px;
+}
+.guest .info-strip h2 {
+  font-size: 24px;
+  line-height: 1.05;
+}
+.guest .gift-grid,
+.guest .awards {
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+.guest .gift-editor {
+  display: flex;
+  padding: 20px;
+  gap: 16px;
+}
+.guest .save-bar {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+.guest .card.category,
+.guest .category-form {
+  padding: 22px;
+}
+.guest .category-form {
+  flex-direction: column;
+  align-items: stretch;
+}
+.guest .category-heading h2 {
+  font-size: 28px;
+  line-height: 1;
+  color: var(--heading);
+}
+.guest .vote {
+  flex-direction: column;
+  align-items: stretch;
+}
+.faces {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+  gap: 8px;
+}
+.face {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 50px;
+  padding: 5px 8px;
+  border: 2px solid transparent;
+  border-radius: var(--corner);
+  text-align: left;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  background: var(--raised);
+}
+.face[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--soft);
+}
+.guest .avatar {
+  font-family: var(--display);
+  font-size: 18px;
+  color: var(--on-primary);
+  background: var(--primary);
+}
+.guest-tabs {
+  position: sticky;
+  z-index: 8;
+  bottom: 0;
+  min-height: var(--tabs);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  color: var(--text);
+  background: var(--surface);
+}
+.guest-tabs button {
+  border: 0;
+  padding: 8px;
+  color: inherit;
+  background: none;
+  font-size: calc(16px * var(--scale));
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.guest-tabs button:focus-visible {
+  outline-offset: -6px;
+}
+.guest-tabs button[aria-current] {
+  color: var(--on-primary);
+  background: var(--primary);
+}
+
+/* The friend, and what covers them */
+.reveal {
+  position: relative;
+  flex: 1;
+  min-height: var(--stage);
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  perspective: 900px;
+}
+.reveal.is-covered {
+  flex: none;
+  height: var(--stage);
+}
+.reveal > .guest-made {
+  margin-top: auto;
+  padding: 18px;
+}
+.reveal button:not(:disabled) {
+  cursor: pointer;
+}
+.recipient {
+  position: relative;
+  z-index: 1;
+  width: min(440px, 100%);
+  padding: 0 22px 12px;
+  display: grid;
+  gap: 10px;
+  text-align: center;
+}
+.guest .recipient-lead {
+  font-size: calc(18px * var(--scale));
+  font-weight: 800;
+}
+.recipient-name {
+  font-size: min(var(--size), var(--word) / var(--letters));
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+.recipient-name:focus {
+  outline: none;
+}
+.guest .recipient-note {
+  font-size: calc(17px * var(--scale));
+}
+.guest .gift-links {
+  display: grid;
+  gap: 10px;
+  margin: 4px 0;
+}
+.guest .gift-link {
+  gap: 12px;
+  padding: 14px 16px;
+  border: 0;
+}
+.guest .gift-link h3 {
+  font: 800 calc(18px * var(--scale)) / 1.25 var(--body);
+}
+.guest .gift-link p {
+  color: inherit;
+  font-size: calc(15px * var(--scale));
+}
+.guest .gift-price {
+  color: inherit;
+  font-size: calc(16px * var(--scale));
+}
+.gift-icon {
+  display: none;
+}
+.guest .external {
+  color: var(--on-primary);
+  background: var(--primary);
+}
+.facts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  text-align: left;
+}
+.facts > div {
+  padding: 12px 16px;
+}
+.facts dt {
+  font-size: calc(14px * var(--scale));
+}
+.facts dd {
+  margin: 0;
+  font-size: calc(17px * var(--scale));
+  font-weight: 800;
+}
+@media (prefers-reduced-motion: reduce) {
+  .guest *,
+  .guest *::before {
+    animation: none !important;
+  }
+}

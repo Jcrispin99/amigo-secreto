@@ -79,7 +79,7 @@ function Choice({ label, value, options, choose }) {
 }
 
 /** A flag that opens the choice of country, which brings its language, and of language. */
-function LanguageSelect() {
+export function LanguageSelect() {
   const locale = useLocale();
   const [language, country] = locale.split("-");
   const languages = Object.entries(LANGUAGES);
@@ -132,30 +132,33 @@ function NavItem({ item, current, navigate }) {
   );
 }
 
-/** The screens of someone who is inside. `pages` are {id, label, icon, draw}; a `corner` one is a small icon. */
-export function Shell({ server, event, who, role, pages, logout }) {
+/** Which of the pages is shown, and how to go to another one. */
+export function usePages(pages, server) {
   const [current, setCurrent] = useState(pages[0].id);
   function navigate(id) {
     setCurrent(id);
     server.closeNotice();
   }
-  const page = pages.find(({ id }) => id === current) ?? pages[0];
+  return [pages.find(({ id }) => id === current) ?? pages[0], navigate];
+}
+
+/** The screens of the organizer who is inside. `pages` are {id, label, icon, draw}. */
+export function Shell({ server, event, who, role, pages, logout }) {
+  const [page, navigate] = usePages(pages, server);
   return (
     <div className="app-shell">
       <aside className="sidebar">
         <Brand />
         <div className="sidebar-label">{event.business.toUpperCase()}</div>
         <nav aria-label={t("Navegación principal")}>
-          {pages
-            .filter((item) => !item.corner)
-            .map((item) => (
-              <NavItem
-                key={item.id}
-                item={item}
-                current={page.id}
-                navigate={navigate}
-              />
-            ))}
+          {pages.map((item) => (
+            <NavItem
+              key={item.id}
+              item={item}
+              current={page.id}
+              navigate={navigate}
+            />
+          ))}
         </nav>
         <div className="profile">
           <span className="avatar">{who.slice(0, 1)}</span>
@@ -163,20 +166,6 @@ export function Shell({ server, event, who, role, pages, logout }) {
             <strong>{who}</strong>
             <small>{role}</small>
           </div>
-          {pages
-            .filter((item) => item.corner)
-            .map(({ id, label, icon: Icon }) => (
-              <button
-                key={id}
-                className="icon-button"
-                aria-label={label}
-                title={label}
-                aria-current={page.id === id ? "page" : undefined}
-                onClick={() => navigate(id)}
-              >
-                <Icon size={18} />
-              </button>
-            ))}
           <button
             className="icon-button"
             aria-label={t("Cerrar sesión")}

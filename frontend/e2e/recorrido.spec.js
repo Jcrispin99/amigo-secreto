@@ -167,11 +167,19 @@ test("a business pays, draws and each person sees only their secret friend", asy
   await expect(page.getByRole("status")).toContainText("publicado");
   const anas = pairs.find((pair) => pair.startsWith("Ana Prueba → "));
   await button(ana, "Actualizar").click();
-  await expect(
-    ana.getByRole("heading", { name: anas.replace("Ana Prueba → ", "") }),
-  ).toBeVisible();
-  await expect(ana.locator("main .card")).toHaveCount(1);
+  const friend = ana.getByRole("heading", {
+    name: anas.replace("Ana Prueba → ", ""),
+  });
+  await expect(button(ana, "Jalar el lazo")).toBeVisible();
+  await expect(ana.locator(".recipient[inert]")).toHaveCount(1);
+  await fitsPhone(ana, "sorpresa");
+  await button(ana, "Jalar el lazo").click();
+  await expect(friend).toBeFocused();
+  await expect(ana.locator("main .recipient")).toHaveCount(1);
   await fitsPhone(ana, "amigo-secreto");
+  await ana.reload();
+  await expect(friend).toBeVisible();
+  await expect(button(ana, "Jalar el lazo")).toHaveCount(0);
   expect(failures).toEqual([]);
 });
 
@@ -264,9 +272,9 @@ test("people propose and vote once, and winners appear when published", async ({
 
   await button(ana, "Actualizar").click();
   const sleepy = ana.locator("article", { hasText: "El más dormilón" });
-  await sleepy.getByLabel("Elige a una persona").click();
-  const nominee = await sleepy.getByRole("option").first().textContent();
-  await sleepy.getByRole("option").first().click();
+  const face = sleepy.getByRole("group").getByRole("button").first();
+  const nominee = (await face.textContent()).slice(1);
+  await face.click();
   await fitsPhone(ana, "los-mas-votar");
   await sleepy.getByRole("button", { name: "Votar" }).click();
   await confirm(ana);
@@ -282,31 +290,93 @@ test("people propose and vote once, and winners appear when published", async ({
   await fitsPhone(ana, "los-mas-resultados");
 });
 
+const LANGUAGES = ["en", "pt", "fr", "it", "de", "es"];
+
+async function speak(page, language) {
+  await page.locator(".language-button").click();
+  await page.locator(".language-panel select").nth(1).selectOption(language);
+  await expect(page.locator("html")).toHaveAttribute("lang", `${language}-PE`);
+  await page.keyboard.press("Escape");
+}
+
 test("the organizer chooses a design and everyone sees it", async ({
   browser,
   page,
 }) => {
+  test.setTimeout(180000);
   const link = await registerBusiness(page, "Café", "cafe@example.com");
   const ana = await newPerson(browser);
   await join(ana, link, "ana", "Ana");
   await button(page, "Evento").click();
+  await expect(page.locator(".miniature .button")).toHaveCount(10);
+  await fitsPhone(page, "presentacion");
   for (const [name, theme] of [
-    ["Nieve", "snow"],
-    ["Fiesta", "party"],
-    ["Amor y amistad", "love"],
-    ["Noche", "night"],
+    ["Cartel chicha", "poster"],
+    ["Correo secreto", "mail"],
+    ["La máquina", "machine"],
+    ["Suéter navideño", "sweater"],
+    ["Papel de regalo", "paper"],
   ]) {
-    await button(page, name).click();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await page.locator(".choice-card label", { hasText: name }).click();
+    await page
+      .getByLabel("Tu mensaje de invitación")
+      .fill(`Con ${name}, ¡a jugar!`);
+    await button(page, "Guardar presentación").click();
+    await expect(page.getByRole("status")).toContainText("guardada");
     const visitor = await newPerson(browser);
     await visitor.goto(link);
     await expect(visitor.locator("html")).toHaveAttribute("data-theme", theme);
-    await fitsPhone(visitor, `diseno-${theme}`);
+    await expect(visitor.getByText(`Con ${name}, ¡a jugar!`)).toBeVisible();
     await button(ana, "Actualizar").click();
-    await expect(ana.locator("html")).toHaveAttribute("data-theme", theme);
+    await expect(ana.locator(".guest")).toHaveClass(`guest guest-${theme}`);
+    for (const language of LANGUAGES) {
+      await speak(visitor, language);
+      await fitsPhone(visitor, `${theme}-${language}`);
+      await speak(ana, language);
+      await fitsPhone(ana, `${theme}-${language}-dentro`);
+    }
+    await visitor.close();
   }
-  await fitsPhone(page, "diseno-selector");
-  await fitsPhone(ana, "diseno-noche-dentro");
+});
+
+/** The sign that everything was shown, in each design. */
+const OPENERS = {
+  paper: "Jalar el lazo",
+  poster: "Mostrar todo",
+  mail: "Romper el sello",
+  machine: "Jugar",
+  sweater: "Jalar el hilo",
+};
+
+test("the organizer can try every surprise, and nothing shows before it", async ({
+  page,
+}) => {
+  await registerBusiness(page, "Bodega", "bodega@example.com");
+  await button(page, "Evento").click();
+  await button(page, "Descubrir").click();
+  const phone = page.locator(".phone");
+  const names = ["paper", "poster", "mail", "machine", "sweater"];
+  for (const [at, theme] of names.entries()) {
+    await page.locator(".choice-card label").nth(at).click();
+    const opener = phone.getByRole("button", { name: OPENERS[theme] });
+    await expect(opener).toBeVisible();
+    const title = phone.locator(".recipient-name");
+    await expect(title).toHaveText("Mateo Ríos");
+    /** Whether a tap on the name would land on the name, and not on what covers it. */
+    const reachable = () =>
+      title.evaluate((one) => {
+        const { left, top, width, height } = one.getBoundingClientRect();
+        const hit = document.elementFromPoint(
+          left + width / 2,
+          top + height / 2,
+        );
+        return one.contains(hit);
+      });
+    expect(await reachable(), theme).toBe(false);
+    await opener.click();
+    await expect(title).toBeFocused({ timeout: 8000 });
+    await expect.poll(reachable, { message: theme, timeout: 8000 }).toBe(true);
+  }
 });
 
 test("each visitor reads the language of their country and can choose another", async ({
@@ -357,14 +427,9 @@ test("every language fits on a phone", async ({ browser, page }) => {
     [page, 5],
     [ana, 2],
   ])
-    for (const language of ["en", "pt", "fr", "it", "de", "es"]) {
-      await who.locator(".language-button").click();
-      await who.locator(".language-panel select").nth(1).selectOption(language);
-      await expect(who.locator("html")).toHaveAttribute(
-        "lang",
-        `${language}-PE`,
-      );
-      const tabs = who.locator(".nav-item");
+    for (const language of LANGUAGES) {
+      await speak(who, language);
+      const tabs = who.locator(".nav-item, .guest-tabs button");
       await expect(tabs).toHaveCount(count);
       for (let n = 0; n < count; n++) {
         await tabs.nth(n).click();

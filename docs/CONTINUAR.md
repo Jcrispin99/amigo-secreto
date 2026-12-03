@@ -62,9 +62,14 @@ Nace de una app ya terminada para un solo negocio: `../ikoo-navideño`, commit `
 - Retirar la aprobación borra los votos dados y recibidos, si aún no se publicó. Quien sale en los resultados no se puede borrar.
 
 ### Diseños
-- Navidad, Nieve, Fiesta, Amor y amistad, Noche. Los elige el organizador en «Evento» y los ve todo su equipo.
-- Los colores están solo en los bloques `[data-theme]` de `styles.css`. Para agregar uno: `THEMES` en `business/models.py`, `THEMES` en `themes.js`, su nombre en `Organizer.jsx` y su bloque.
-- Una prueba exige que cada diseño tenga todos los colores y que el texto se lea bien.
+- Cinco: Papel de regalo, Cartel chicha, Correo secreto, La máquina y Suéter navideño. El dueño los aprobó en este lienzo privado: https://claude.ai/artifact/18MKwuJnTD2MAxUAHiZvGY
+- El organizador elige en «Evento»: diseño, con sorpresa o directo, y su mensaje. Lo prueba en un celular dibujado antes de guardar.
+- **Con sorpresa** el nombre queda tapado hasta que la persona juega. Ese celular lo recuerda y no vuelve a taparlo. **Directo** lo muestra al entrar.
+- Cada diseño es un archivo en `frontend/src/designs/`, con tres dibujos: fondo, invitación y tapa. Solo se descarga el del equipo, unos 6 KB más sus letras.
+- Lo común a los cinco está en `Guest.jsx`, `Reveal.jsx` y `guest.css`. El panel del organizador tiene su propia paleta: `panel`.
+- Los colores están en los bloques `[data-theme]` de `styles.css`; los de cada dibujo, en su archivo. Una prueba revisa que los textos se lean bien.
+- Para agregar uno: `THEMES` en `business/models.py` y en `themes.js`, su archivo en `designs/`, `DESIGNS` en `Guest.jsx`, su nombre en `Presentation.jsx` y su bloque de colores.
+- Si el equipo tiene hasta 8 personas, se vota tocando su cara. Si son más, se busca por nombre.
 
 ### Idiomas
 - El texto se escribe en español en el código. Pantallas: `t("…")` y `frontend/src/locales/`. Servidor: `_("…")` y `locale/`.
@@ -95,7 +100,7 @@ Nace de una app ya terminada para un solo negocio: `../ikoo-navideño`, commit `
 - `change-pin` devuelve el error en vez de lanzarlo. Si lo lanzara, se perdería la cuenta del fallo.
 
 ## Qué sigue, en orden
-0. **Construir los cinco diseños.** El dueño aprobó los cinco: https://claude.ai/artifact/18MKwuJnTD2MAxUAHiZvGY (privado). Antes de construir, leer el lienzo otra vez: puede haberlo editado. El organizador elige diseño, sorpresa o directo, y su mensaje.
+0. **Panel del organizador.** El dueño quiere un estilo alegre. Elige entre las opciones del lienzo; luego se construye. Antes, leer el lienzo otra vez: puede haberlo editado.
 1. **Probar.** El dueño lo prueba en su computadora y dice qué cambiar.
 2. **Confirmar** el mínimo de 4 personas por ronda, y revisar las traducciones con alguien que hable cada idioma.
 3. **Servidor de prueba** en secretfriend.ikoodev.com, con el pago de prueba. Preguntar antes. HTTPS, imágenes fuera de la carpeta pública, copias fuera del servidor, límite de registros por minuto en Nginx. Comprobar que el usuario de la base no sea superusuario ni tenga BYPASSRLS.
@@ -176,3 +181,10 @@ Nace de una app ya terminada para un solo negocio: `../ikoo-navideño`, commit `
 - El dueño aprobó los cinco diseños y pidió más idiomas. Se agregaron francés, italiano y alemán: 271 textos de pantalla y 83 mensajes del servidor cada uno. Falta que los revise alguien que los hable.
 - El dueño no quiere imágenes: se borraron las capturas y las pruebas de Chrome ya no las crean.
 - Calidad: 217 pruebas del servidor, 248 de las pantallas y 8 recorridos en Chrome. Uno abre todas las pestañas del celular en los seis idiomas y falla si un texto se corta. De 6 errores puestos a propósito, 2 no se vieron al inicio: se mejoraron esas pruebas.
+
+### 2026-12-02 · Los cinco diseños
+- Se construyeron los cinco diseños aprobados y la sección para elegirlos. Las pruebas se escribieron primero y se vieron fallar.
+- Al mirarlos en Chrome se corrigió: la carta asomaba por debajo del sobre, los nombres largos se partían o chocaban con el fondo, y la palabra alemana no cabía en el suéter.
+- Calidad: 219 pruebas del servidor, 298 de las pantallas (97 % de las líneas) y 9 recorridos en Chrome. Uno abre los cinco diseños en los seis idiomas. Otro comprueba que nada se ve antes de jugar. CRAP máximo 7.
+- Errores puestos a propósito en las pantallas: 59. Al inicio no se vieron 31: se agregaron pruebas y ahora se ven todos, menos uno que era código de más y se quitó.
+- No se dejaron imágenes.

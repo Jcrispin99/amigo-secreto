@@ -9,10 +9,11 @@ export default defineConfig({
       "/api": "http://127.0.0.1:8010",
     },
   },
-  // Each flag is its own file: a visitor only downloads the one of their country.
+  // Each flag and each letter is its own file: a visitor only downloads the ones they see.
   build: {
     assetsDir: "",
-    assetsInlineLimit: (path) => (path.endsWith(".svg") ? false : undefined),
+    assetsInlineLimit: (path) =>
+      /\.(svg|woff2?)$/.test(path) ? false : undefined,
   },
   test: {
     include: ["src/**/*.test.{js,jsx}"],

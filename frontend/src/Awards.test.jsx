@@ -75,8 +75,7 @@ describe("someone taking part", () => {
     const vote = within(card("El más dormilón"));
     expect(vote.getByText("2 votos")).toBeInTheDocument();
     expect(vote.getByRole("button", { name: "Votar" })).toBeDisabled();
-    fireEvent.focus(vote.getByLabelText("Elige a una persona"));
-    fireEvent.click(vote.getByRole("option", { name: "Luis Paz" }));
+    fireEvent.click(vote.getByRole("button", { name: "Luis Paz" }));
     fireEvent.click(vote.getByRole("button", { name: "Votar" }));
     expect(screen.getByRole("dialog")).toHaveTextContent("Luis Paz");
     expect(server.sent("participant/vote")).toBeUndefined();
